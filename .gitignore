@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-link
+server/db.json
+server/db.json.tmp
+.vercel
+.env*
+# customer brief: private, this repo is public
+claude-code-prompt.md
+data/
