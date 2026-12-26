@@ -3,27 +3,30 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { type LucideIcon, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { api, errorCode, queryString } from '../../shared/api.ts';
+import type { Dictionary } from '../../shared/i18n/ar.ts';
 import { useI18n } from '../../shared/i18n/index.tsx';
 import { useSession } from '../../shared/session.tsx';
 import { ConfirmDialog } from '../../shared/ui/Dialog.tsx';
 import { Empty, LoadError, Skeleton, useToast } from '../../shared/ui/feedback.tsx';
 import { type Column, DataTable, type ListState, PageHead, Pager, SearchBox, Tabs, useListState } from '../../shared/ui/page.tsx';
 
-export type RecordModule = 'clients' | 'parties' | 'workItems' | 'categories';
+export type RecordModule = 'projects' | 'clients' | 'parties' | 'workItems' | 'categories';
 interface Props<T> {
   module: RecordModule;
   endpoint: string;
   icon: LucideIcon;
   nameOf: (row: T) => string;
   columns: Column<T>[];
+  /** Other words where archiving means something else, like closing a project. */
+  words?: Partial<Pick<Dictionary['common'], 'archived' | 'restore' | 'restored' | 'deleteNote' | 'movedToArchive' | 'emptyArchive'>>;
   filters?: (list: ListState) => ReactNode;
   form: (props: { row: T | null; onDone: () => void; onClose: () => void }) => ReactNode;
 }
 const PAGE_SIZE = 25;
 
 /** The list page shared by all simple records: search, add, edit, delete, archive and restore. */
-export function RecordsPage<T extends Stored>({ module, endpoint, icon, nameOf, columns, filters, form }: Props<T>) {
-  const { t } = useI18n(), { can } = useSession(), client = useQueryClient(), toast = useToast(), list = useListState();
+export function RecordsPage<T extends Stored>({ module, endpoint, icon, nameOf, columns, filters, form, words }: Props<T>) {
+  const { t: all } = useI18n(), t = { ...all, common: { ...all.common, ...words } }, { can } = useSession(), client = useQueryClient(), toast = useToast(), list = useListState();
   const [editing, setEditing] = useState<T | 'new' | null>(null), [deleting, setDeleting] = useState<T | null>(null);
   const allowed = (action: string) => can(`${module}.${action}` as Permission);
   const path = endpoint + queryString({ q: list.q, page: list.page, pageSize: PAGE_SIZE, archived: list.archived, type: list.type });

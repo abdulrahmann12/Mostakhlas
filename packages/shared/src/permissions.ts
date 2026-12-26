@@ -1,5 +1,11 @@
 /** Every permission in the system, by module. A new feature adds its module here. */
 export const PERMISSION_MODULES = {
+  transactions: ['view', 'create', 'edit', 'delete', 'approve'],
+  /** For a custody holder: only their own balance, and entries that wait for approval. */
+  ownCustody: ['view', 'create'],
+  cashAccounts: ['view', 'create', 'edit', 'delete'],
+  openings: ['view', 'edit'],
+  projects: ['view', 'create', 'edit', 'delete'],
   users: ['view', 'create', 'edit'],
   roles: ['view', 'create', 'edit', 'delete'],
   audit: ['view'],

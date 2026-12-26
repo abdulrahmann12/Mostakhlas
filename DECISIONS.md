@@ -36,3 +36,16 @@ Login, manual journal entries, period and year close, cash flow statement, Excel
 - **Forgotten passwords** are reset by an administrator, because there is no email service yet.
 - **Two people editing the same record:** the second save is refused with an explanation, never silently merged.
 - **Same name, different spelling** (أحمد / احمد, ة / ه, ى / ي) counts as a duplicate, and search finds both.
+
+## Money
+- **The journal is the only place balances live.** Account balances and opening balances are added up from it, never stored twice, so they cannot disagree.
+- **A custody holder's entry is a draft until approved.** Office staff post directly. Pending drafts are already taken off the balance the holder sees. If the holder changes a draft after the approver opened it, the approval is refused, so nobody approves an amount they did not see.
+- **Clients pay through the bank only**, as the brief says: the form does not offer another account.
+- **A contractor payment names the contractor, project and work item.** The agreement with quantities and rates comes with the projects milestone and links to these same three.
+- **An opening debt to a supplier can be paid without a project.** Every other supplier payment is for one project (assumption 4 above).
+- **Opening balances are dated 31 December 2025.** Changing one posts only the difference, against capital.
+- **Closing a project** is what "delete" does when it has transactions. A project with drafts waiting cannot be closed. Contract type, supervision rate and VAT lock after the first posted transaction.
+- **A custody closes only at zero balance**, and its holder cannot change once it has transactions: open a new one for the new person.
+- **Future dates and negative balances warn**, they do not block.
+- **The same form sent twice** (double click, weak connection) is saved once. If something was changed before sending again, the system says the first one is already saved instead of hiding the change.
+- **Invoice photos are kept in the database** for now, up to 6 for each transaction, made smaller on the phone first. Moving them to file storage later changes one file (`photos.ts`).

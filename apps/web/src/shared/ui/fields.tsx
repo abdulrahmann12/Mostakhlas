@@ -3,10 +3,11 @@ import { Eye, EyeOff } from 'lucide-react';
 import { type InputHTMLAttributes, type ReactNode, useId, useState } from 'react';
 import { useI18n } from '../i18n/index.tsx';
 
-interface Bound<V> { name: string; value: V; error?: FieldError; onChange(value: V): void; onBlur(): void }
-interface Common { label: string; hint?: string; optional?: boolean }
+export interface Bound<V> { name: string; value: V; error?: FieldError; onChange(value: V): void; onBlur(): void }
+export interface Common { label: string; hint?: string; optional?: boolean }
 
-function Field({ id, label, hint, optional, error, children }: Common & { id: string; error?: FieldError; children: ReactNode }) {
+export const useFieldId = useId;
+export function Field({ id, label, hint, optional, error, children }: Common & { id: string; error?: FieldError; children: ReactNode }) {
   const { t } = useI18n();
   return (
     <div className="field">
@@ -16,9 +17,9 @@ function Field({ id, label, hint, optional, error, children }: Common & { id: st
     </div>
   );
 }
-const describe = (id: string, error?: FieldError, hint?: string) => ({ id, 'aria-invalid': !!error, 'aria-describedby': error || hint ? id + '-note' : undefined });
+export const describe = (id: string, error?: FieldError, hint?: string) => ({ id, 'aria-invalid': !!error, 'aria-describedby': error || hint ? id + '-note' : undefined });
 
-type TextProps = Bound<string | null | undefined> & Common & Pick<InputHTMLAttributes<HTMLInputElement>, 'type' | 'autoComplete' | 'autoFocus' | 'dir' | 'inputMode'>;
+type TextProps = Bound<string | null | undefined> & Common & Pick<InputHTMLAttributes<HTMLInputElement>, 'type' | 'autoComplete' | 'autoFocus' | 'dir' | 'inputMode' | 'min' | 'max'>;
 export function TextField({ value, error, onChange, onBlur, name, label, hint, optional, ...input }: TextProps) {
   const id = useId();
   return <Field {...{ id, label, hint, optional, error }}><input {...input} {...describe(id, error, hint)} name={name} value={value ?? ''} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} /></Field>;

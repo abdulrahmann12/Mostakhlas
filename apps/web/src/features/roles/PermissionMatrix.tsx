@@ -2,9 +2,9 @@ import { PERMISSION_MODULES, type Permission, type PermissionModule, withView } 
 import { useI18n } from '../../shared/i18n/index.tsx';
 import './roles.css';
 
-const ACTIONS = ['view', 'create', 'edit', 'delete'] as const;
+const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve'] as const;
 const MODULES = Object.keys(PERMISSION_MODULES) as PermissionModule[];
-const of = (module: PermissionModule) => PERMISSION_MODULES[module].map((action) => `${module}.${action}` as Permission);
+const of = (module: PermissionModule) => PERMISSION_MODULES[module].map((action: string) => `${module}.${action}` as Permission);
 
 /** One row for each section, one column for each action. */
 export function PermissionMatrix({ value, grantable, onChange }: { value: Permission[]; grantable: (permission: Permission) => boolean; onChange?: (value: Permission[]) => void }) {

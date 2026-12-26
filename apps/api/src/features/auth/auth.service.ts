@@ -33,11 +33,11 @@ export async function recordLogin(userId: number): Promise<void> {
 }
 
 export async function sessionInfo(userId: number): Promise<Session> {
-  const row = await one<{ id: number; name: string; email: string; locale: Locale; must: boolean; nameAr: string; nameEn: string; isAdmin: boolean; permissions: string[] }>(db, sql`
-    SELECT u.id, u.name, u.email, u.locale, u.must_change_password AS must, r.name_ar AS "nameAr", r.name_en AS "nameEn", r.is_admin AS "isAdmin", r.permissions
+  const row = await one<{ id: number; name: string; email: string; locale: Locale; must: boolean; nameAr: string; nameEn: string; isAdmin: boolean; permissions: string[]; hasCustody: boolean }>(db, sql`
+    SELECT EXISTS (SELECT 1 FROM cash_accounts c WHERE c.holder_user_id = u.id AND c.archived_at IS NULL) AS "hasCustody", u.id, u.name, u.email, u.locale, u.must_change_password AS must, r.name_ar AS "nameAr", r.name_en AS "nameEn", r.is_admin AS "isAdmin", r.permissions
     FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ${userId}`);
   if (!row) throw new AppError(401, 'unauthenticated');
-  return { user: { id: row.id, name: row.name, email: row.email, locale: row.locale, mustChangePassword: row.must }, role: { nameAr: row.nameAr, nameEn: row.nameEn }, permissions: effectivePermissions(row.isAdmin, row.permissions) };
+  return { user: { id: row.id, name: row.name, email: row.email, locale: row.locale, mustChangePassword: row.must }, role: { nameAr: row.nameAr, nameEn: row.nameEn }, permissions: effectivePermissions(row.isAdmin, row.permissions), hasCustody: row.hasCustody };
 }
 
 export async function changePassword(userId: number, current: string, next: string): Promise<void> {

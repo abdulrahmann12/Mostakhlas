@@ -18,7 +18,7 @@ export function useListState() {
     for (const [key, value] of Object.entries({ page: '', ...changes })) if (value) next.set(key, value); else next.delete(key);
     return next;
   }, { replace: true });
-  return { q: params.get('q') ?? '', page, archived: params.get('archived') === 'true', type: params.get('type') ?? '', set };
+  return { q: params.get('q') ?? '', page, archived: params.get('archived') === 'true', type: params.get('type') ?? '', get: (key: string) => params.get(key) ?? '', set };
 }
 export type ListState = ReturnType<typeof useListState>;
 
@@ -37,8 +37,8 @@ export function SearchBox({ list, placeholder }: { list: ListState; placeholder?
     </div>
   );
 }
-export function Tabs<V extends string>({ value, options, onChange, label }: { value: V; options: { value: V; label: string }[]; onChange: (value: V) => void; label: string }) {
-  return <div className="tabs" role="group" aria-label={label}>{options.map((o) => <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.label}</button>)}</div>;
+export function Tabs<V extends string>({ value, options, onChange, label, full }: { full?: boolean; value: V; options: { value: V; label: string }[]; onChange: (value: V) => void; label: string }) {
+  return <div className={full ? "tabs full" : "tabs"} role="group" aria-label={label}>{options.map((o) => <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.label}</button>)}</div>;
 }
 export function Pager({ list, total, pageSize }: { list: ListState; total: number; pageSize: number }) {
   const { t, locale } = useI18n(), pages = Math.max(1, Math.ceil(total / pageSize));
@@ -50,14 +50,14 @@ export function Pager({ list, total, pageSize }: { list: ListState; total: numbe
     </footer>
   );
 }
-export interface Column<T> { key: string; label: string; cell: (row: T) => ReactNode }
+export interface Column<T> { key: string; label: string; cell: (row: T) => ReactNode; /** Numbers line up at the end of the column. */ number?: boolean }
 /** A table on wide screens; the same rows read as cards on a phone. */
-export function DataTable<T extends { id: number }>({ columns, rows, actions, dim }: { columns: Column<T>[]; rows: T[]; actions?: (row: T) => ReactNode; dim?: boolean }) {
+export function DataTable<T extends { id: number }>({ columns, rows, actions, dim, faded }: { faded?: (row: T) => boolean; columns: Column<T>[]; rows: T[]; actions?: (row: T) => ReactNode; dim?: boolean }) {
   const { t } = useI18n();
   return (
     <table className={dim ? 'dim' : undefined}>
-      <thead><tr>{columns.map((c) => <th key={c.key} scope="col">{c.label}</th>)}{actions && <th><span className="hidden">{t.common.actions}</span></th>}</tr></thead>
-      <tbody>{rows.map((row) => <tr key={row.id}>{columns.map((c) => { const cell = c.cell(row); return <td key={c.key} data-label={c.label} className={cell ? undefined : 'blank'}>{cell}</td>; })}{actions && <td className="row-actions">{actions(row)}</td>}</tr>)}</tbody>
+      <thead><tr>{columns.map((c) => <th key={c.key} scope="col" className={c.number ? 'number' : undefined}>{c.label}</th>)}{actions && <th><span className="hidden">{t.common.actions}</span></th>}</tr></thead>
+      <tbody>{rows.map((row) => <tr key={row.id} className={faded?.(row) ? 'faded' : undefined}>{columns.map((c) => { const cell = c.cell(row); return <td key={c.key} data-label={c.label} className={[c.number && 'number', !cell && 'blank'].filter(Boolean).join(' ') || undefined}>{cell}</td>; })}{actions && <td className="row-actions">{actions(row)}</td>}</tr>)}</tbody>
     </table>
   );
 }

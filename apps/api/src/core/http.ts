@@ -33,6 +33,9 @@ export const need = (permission: Permission): RequestHandler => (req, _res, next
   next();
 };
 
+/** Refuses the request unless the person has at least one of the permissions. */
+export const needAny = (...permissions: Permission[]): RequestHandler => (req, res, next) => need(permissions.find((p) => actorOf(req).permissions.includes(p)) ?? permissions[0]!)(req, res, next);
+
 /** Browsers send Origin with every request that changes data. Another site's origin is refused. */
 export const sameOrigin: RequestHandler = (req, _res, next) => {
   const origin = req.get('origin');

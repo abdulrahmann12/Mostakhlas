@@ -11,6 +11,8 @@ interface I18n {
   pick: (arabic: string, english: string | null) => string;
   date: (iso: string) => string;
   dateTime: (iso: string) => string;
+  /** Piasters as pounds: 1,234.5 */
+  money: (piasters: number) => string;
 }
 const Context = createContext<I18n | null>(null);
 const KEY = 'locale';
@@ -24,11 +26,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [locale]);
   const value = useMemo<I18n>(() => {
     const tag = locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+    const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
     const day = new Intl.DateTimeFormat(tag, { dateStyle: 'medium' }), time = new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeStyle: 'short' });
     return {
       locale, setLocale, t: locale === 'ar' ? ar : en,
       pick: (arabic, english) => (locale === 'en' && english ? english : arabic),
-      date: (iso) => day.format(new Date(iso)), dateTime: (iso) => time.format(new Date(iso)),
+      date: (iso) => day.format(new Date(iso)), dateTime: (iso) => time.format(new Date(iso)), money: (piasters) => number.format(piasters / 100),
     };
   }, [locale, setLocale]);
   return <Context value={value}>{children}</Context>;

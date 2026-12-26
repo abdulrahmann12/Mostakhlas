@@ -23,6 +23,8 @@ export async function open(width = 1280, locale = 'ar') {
     const end = Date.now() + 8000;
     for (let quiet = 0; quiet < 4; quiet = pending.size ? 0 : quiet + 1) { if (Date.now() > end) assert.fail('still loading: ' + [...pending].map((r) => r.url())); await new Promise((r) => setTimeout(r, 20)); }
   };
+  /** Clicks a field after bringing it to the middle, like a person: the form's buttons cover its lower edge. */
+  const clickField = async (selector: string, count = 1) => { await page.waitForSelector(selector); await page.$eval(selector, (e) => e.scrollIntoView({ block: 'center' })); await page.click(selector, { count }); };
   const ui = {
     page, problems, idle,
     goto: async (path: string) => { await page.goto(base + path); await idle(); },
@@ -34,7 +36,8 @@ export async function open(width = 1280, locale = 'ar') {
       const h = (await page.waitForFunction((l, s) => [...document.querySelectorAll<HTMLElement>(`${s} button, ${s} a, ${s} summary, ${s} label`)].find((b) => b.checkVisibility() && (b.innerText.trim() === l || b.ariaLabel === l)), {}, label, scope).catch(() => assert.fail('no button ' + label))).asElement()!;
       await (h as ElementHandle<Element>).click(); await idle();
     },
-    fill: async (name: string, value: string) => { const s = `[name="${name}"]`; await page.waitForSelector(s); await page.click(s, { count: 3 }); await page.keyboard.press('Backspace'); await page.type(s, value); },
+    fill: async (name: string, value: string) => { const s = `[name="${name}"]`; await clickField(s, 3); await page.keyboard.press('Backspace'); await page.type(s, value); },
+    choose: async (name: string, words: string) => { await clickField(`[name=${name}]`); await page.type(`[name=${name}]`, words); await page.waitForSelector('[role=option]'); await page.keyboard.press('Enter'); await page.waitForFunction(() => !document.querySelector('[role=listbox]')); },
     closed: () => page.waitForFunction(() => !document.querySelector('dialog')).catch(async () => assert.fail('dialog still open: ' + (await ui.text('dialog')))),
     signIn: async (email: string, password = PASSWORD) => { await ui.goto('/'); await ui.fill('email', email); await ui.fill('password', password); await page.keyboard.press('Enter'); await page.waitForFunction(() => !document.querySelector('[name=email]')); await idle(); },
     shot: async (name: string) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: `${shots}/${name}.png` }); } },

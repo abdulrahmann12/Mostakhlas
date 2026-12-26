@@ -6,9 +6,14 @@ import { audit, diff } from './audit.ts';
 import { DUPLICATE, type Db, STILL_USED, db, many, one, pgError, sql } from './db.ts';
 import { AppError, invalid, notFound } from './errors.ts';
 import { actorOf, idParam, need, parse } from './http.ts';
+import { toMoney, toPiasters } from './money.ts';
 
 type Values = Record<string, unknown>;
 type ListQuery = z.output<typeof listQuerySchema>;
+type Column = string | { column: string; as: 'money' | 'number' };
+const nameOf = (c: Column) => (typeof c === 'string' ? c : c.column);
+const read = (c: Column): SQL => (typeof c === 'string' ? sql`${sql.identifier(c)}` : c.as === 'money' ? toPiasters(sql`${sql.identifier(c.column)}`) : sql`${sql.identifier(c.column)}::float8`);
+const write = (c: Column, value: unknown): SQL => (typeof c !== 'string' && c.as === 'money' ? toMoney(value as number) : sql`${value ?? null}`);
 
 export interface Resource<S extends z.ZodObject> {
   /** Used for permissions and the activity log. */
@@ -16,25 +21,32 @@ export interface Resource<S extends z.ZodObject> {
   table: string;
   schema: S;
   /** Field name in the API to column name. Only these columns are ever read or written. */
-  columns: Record<keyof z.output<S> & string, string>;
+  columns: Record<keyof z.output<S> & string, Column>;
+  /** Read-only values to show with each record. */
+  extra?: SQL;
   search: string[];
   filter?: (query: ListQuery) => SQL | undefined;
   /** Extra rules that need the database. "before" is null for a new record. */
   check?: (on: Db, values: z.output<S>, before: (Stored & Values) | null) => Promise<void>;
+  /** Refuses a delete by throwing. */
+  guard?: (on: Db, row: Stored & Values) => Promise<void>;
   /** What the activity log keeps: names instead of ids. */
   logged?: (on: Db, values: Values) => Promise<Values>;
-}
-
-/** Runs a write and turns a duplicate name into a message on the name field. */
-async function unique<T>(run: () => Promise<T>): Promise<T> {
-  try { return await run(); } catch (error) { if (pgError(error)?.code === DUPLICATE) throw invalid({ name: 'duplicate' }); throw error; }
 }
 
 /** List, add, edit, delete, archive and restore for simple records. */
 export function resourceRouter<S extends z.ZodObject>(r: Resource<S>): Router {
   const table = sql.identifier(r.table);
-  const fields = Object.entries<string>(r.columns);
-  const selected = sql.join([sql`id`, sql`version`, sql`archived_at AS "archivedAt"`, ...fields.map(([key, column]) => sql`${sql.identifier(column)} AS ${sql.identifier(key)}`)], sql`, `);
+  const fields = Object.entries<Column>(r.columns);
+  const selected = sql.join([sql`id`, sql`version`, sql`archived_at AS "archivedAt"`, ...fields.map(([key, column]) => sql`${read(column)} AS ${sql.identifier(key)}`), ...(r.extra ? [r.extra] : [])], sql`, `);
+  /** Turns a duplicate into a message on its field. Unique indexes are named table_column. */
+  const unique = async <T>(run: () => Promise<T>): Promise<T> => {
+    try { return await run(); } catch (error) {
+      const e = pgError(error);
+      if (e?.code !== DUPLICATE) throw error;
+      throw invalid({ [fields.find(([, c]) => e.constraint === `${r.table}_${nameOf(c)}`)?.[0] ?? 'name']: 'duplicate' });
+    }
+  };
   const can = (action: string) => need(`${r.module}.${action}` as Permission);
   const lock = async (on: Db, id: number) => (await one<Stored & Values>(on, sql`SELECT ${selected} FROM ${table} WHERE id = ${id} FOR UPDATE`)) ?? Promise.reject(notFound());
   const label = (row: Values) => String(row.name);
@@ -59,7 +71,7 @@ export function resourceRouter<S extends z.ZodObject>(r: Resource<S>): Router {
     const values = parse(r.schema, req.body) as z.output<S> & Values;
     const row = await unique(() => db.transaction(async (tx) => {
       await r.check?.(tx, values, null);
-      const created = await one<Stored & Values>(tx, sql`INSERT INTO ${table} (${sql.join(fields.map(([, c]) => sql.identifier(c)), sql`, `)}) VALUES (${sql.join(fields.map(([k]) => sql`${values[k] ?? null}`), sql`, `)}) RETURNING ${selected}`);
+      const created = await one<Stored & Values>(tx, sql`INSERT INTO ${table} (${sql.join(fields.map(([, c]) => sql.identifier(nameOf(c))), sql`, `)}) VALUES (${sql.join(fields.map(([k, c]) => write(c, values[k])), sql`, `)}) RETURNING ${selected}`);
       await audit(tx, actorOf(req).id, 'create', r.module, created!.id, label(values));
       return created;
     }));
@@ -75,7 +87,7 @@ export function resourceRouter<S extends z.ZodObject>(r: Resource<S>): Router {
       if (before.version !== version) throw new AppError(409, 'stale');
       await r.check?.(tx, values, before);
       if (!Object.keys(diff(before, values)).length) return before;
-      const after = await one<Stored>(tx, sql`UPDATE ${table} SET version = version + 1, ${sql.join(fields.map(([k, c]) => sql`${sql.identifier(c)} = ${values[k] ?? null}`), sql`, `)} WHERE id = ${id} RETURNING ${selected}`);
+      const after = await one<Stored>(tx, sql`UPDATE ${table} SET version = version + 1, ${sql.join(fields.map(([k, c]) => sql`${sql.identifier(nameOf(c))} = ${write(c, values[k])}`), sql`, `)} WHERE id = ${id} RETURNING ${selected}`);
       const log = r.logged ?? (async (_on: Db, v: Values) => v);
       await audit(tx, actorOf(req).id, 'update', r.module, id, label(values), diff(await log(tx, before), await log(tx, values)));
       return after;
@@ -88,6 +100,7 @@ export function resourceRouter<S extends z.ZodObject>(r: Resource<S>): Router {
     const id = idParam(req);
     const result = await db.transaction(async (tx) => {
       const row = await lock(tx, id);
+      await r.guard?.(tx, row);
       let done: 'deleted' | 'archived' = 'deleted';
       try { await tx.transaction((inner) => inner.execute(sql`DELETE FROM ${table} WHERE id = ${id}`)); } catch (error) {
         if (pgError(error)?.code !== STILL_USED) throw error;

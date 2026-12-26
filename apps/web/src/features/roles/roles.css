@@ -8,7 +8,7 @@
 .role-names { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px; }
 
 @media (max-width: 720px) {
-  .matrix tbody tr { grid-template-columns: repeat(4, 1fr); row-gap: 10px; }
+  .matrix tbody tr { grid-template-columns: repeat(5, 1fr); row-gap: 10px; }
   .matrix tbody th { grid-column: 1 / -1; padding: 0; border: 0; }
   .matrix tbody td, .matrix tbody td:first-child { grid-column: auto; display: grid; justify-items: center; gap: 4px; }
   .matrix tbody td::before { content: attr(data-label) !important; font-size: 13.5px; }

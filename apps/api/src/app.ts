@@ -9,10 +9,14 @@ import { onError, sameOrigin } from './core/http.ts';
 import { activityRoutes } from './features/activity/activity.routes.ts';
 import { authRoutes } from './features/auth/auth.routes.ts';
 import { loadActor } from './features/auth/sessions.ts';
+import { cashAccountsRoutes } from './features/cash-accounts/cash-accounts.routes.ts';
 import { categoriesRoutes } from './features/categories/categories.routes.ts';
 import { clientsRoutes } from './features/clients/clients.routes.ts';
+import { openingsRoutes } from './features/openings/openings.routes.ts';
 import { partiesRoutes } from './features/parties/parties.routes.ts';
+import { projectsRoutes } from './features/projects/projects.routes.ts';
 import { rolesRoutes } from './features/roles/roles.routes.ts';
+import { transactionsRoutes } from './features/transactions/transactions.routes.ts';
 import { usersRoutes } from './features/users/users.routes.ts';
 import { workItemsRoutes } from './features/work-items/work-items.routes.ts';
 
@@ -42,6 +46,10 @@ api.use('/clients', clientsRoutes);
 api.use('/parties', partiesRoutes);
 api.use('/work-items', workItemsRoutes);
 api.use('/categories', categoriesRoutes);
+api.use('/projects', projectsRoutes);
+api.use('/cash-accounts', cashAccountsRoutes);
+api.use('/transactions', transactionsRoutes);
+api.use('/openings', openingsRoutes);
 api.use(() => { throw notFound(); });
 app.use('/api', api);
 

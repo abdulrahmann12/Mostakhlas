@@ -20,11 +20,15 @@ export function ActivityList({ items }: { items: AuditEntry[] }) {
   );
 }
 function Changes({ changes }: { changes: NonNullable<AuditEntry['changes']> }) {
-  const { t } = useI18n();
+  const { t, money, date } = useI18n();
   const text = (field: string, value: unknown): string => {
     if (value === null || value === '') return t.activity.empty;
     if (typeof value === 'boolean') return value ? t.activity.yes : t.activity.no;
-    if (field === 'type') return t.partyTypes[value as keyof Dictionary['partyTypes']] ?? String(value);
+    if (field === 'type') return t.partyTypes[value as keyof Dictionary['partyTypes']] ?? t.types[value as keyof Dictionary['types']] ?? String(value);
+    if (field === 'amount' || field === 'supervisionFee') return money(value as number);
+    if (field === 'date') return date(String(value));
+    if (field === 'costType') return t.costTypes[value as keyof Dictionary['costTypes']];
+    if (field === 'contractType') return t.contractTypes[value as keyof Dictionary['contractTypes']];
     if (field === 'locale') return t.locales[value as keyof Dictionary['locales']] ?? String(value);
     return String(value);
   };

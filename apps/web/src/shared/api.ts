@@ -13,9 +13,10 @@ let listener: Listener = () => {};
 export const onRefused = (next: Listener) => { listener = next; };
 
 async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const json = body !== undefined && !(body instanceof Blob);
   let res: Response;
   try {
-    res = await fetch('/api' + path, { method, headers: body === undefined ? undefined : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch('/api' + path, { method, headers: json ? { 'Content-Type': 'application/json' } : undefined, body: json ? JSON.stringify(body) : (body as Blob | undefined) });
   } catch { throw new ApiError('network'); }
   const data = res.status === 204 ? undefined : await res.json().catch(() => null);
   if (!res.ok) {
@@ -27,6 +28,7 @@ async function send<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 export const api = {
   get: <T,>(path: string) => send<T>('GET', path),
+  /** A Blob is sent as it is, anything else as JSON. */
   post: <T,>(path: string, body: unknown = {}) => send<T>('POST', path, body),
   put: <T,>(path: string, body: unknown) => send<T>('PUT', path, body),
   delete: <T,>(path: string) => send<T>('DELETE', path),

@@ -8,6 +8,12 @@ import { NewPasswordPage } from '../features/auth/NewPasswordPage.tsx';
 import { ActivityPage } from '../features/activity/ActivityPage.tsx';
 import { HomePage } from '../features/home/HomePage.tsx';
 import { CategoriesPage, ClientsPage, PartiesPage, WorkItemsPage } from '../features/records/pages.tsx';
+import { MyCustodyPage } from '../features/transactions/MyCustody.tsx';
+import { CustodyPage } from '../features/custody/CustodyPage.tsx';
+import { OpeningsPage } from '../features/openings/OpeningsPage.tsx';
+import { ProjectsPage } from '../features/projects/ProjectsPage.tsx';
+import { TransactionsPage } from '../features/transactions/TransactionsPage.tsx';
+import { TransactionDialogs } from '../features/transactions/TransactionDialogs.tsx';
 import { RolePage } from '../features/roles/RolePage.tsx';
 import { RolesPage } from '../features/roles/RolesPage.tsx';
 import { UsersPage } from '../features/users/UsersPage.tsx';
@@ -42,10 +48,15 @@ function Pages() {
   if (session.user.mustChangePassword) return <NewPasswordPage />;
   const guard = (permission: Permission, page: ReactNode) => <Allowed permission={permission}>{page}</Allowed>;
   return (
-    <Layout>
+    <TransactionDialogs><Layout>
       <Routes>
         <Route index element={<HomePage />} />
         <Route path="account" element={<AccountPage />} />
+        <Route path="transactions" element={guard('transactions.view', <TransactionsPage />)} />
+        <Route path="custody" element={guard('cashAccounts.view', <CustodyPage />)} />
+        <Route path="my-custody" element={guard('ownCustody.view', <MyCustodyPage />)} />
+        <Route path="projects" element={guard('projects.view', <ProjectsPage />)} />
+        <Route path="openings" element={guard('openings.view', <OpeningsPage />)} />
         <Route path="clients" element={guard('clients.view', <ClientsPage />)} />
         <Route path="parties" element={guard('parties.view', <PartiesPage />)} />
         <Route path="work-items" element={guard('workItems.view', <WorkItemsPage />)} />
@@ -57,7 +68,7 @@ function Pages() {
         <Route path="activity" element={guard('audit.view', <ActivityPage />)} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </Layout>
+    </Layout></TransactionDialogs>
   );
 }
 export function App() {

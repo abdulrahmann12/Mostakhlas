@@ -13,7 +13,7 @@ export function Brand() {
   return <div className="brand"><img src="/icon.svg" alt="" />{t.brand}</div>;
 }
 export function Layout({ children }: { children: ReactNode }) {
-  const { t, pick } = useI18n(), { can, signOut } = useSession(), { user, role } = useSignedIn(), changeLocale = useChangeLocale(), toast = useToast();
+  const { t, pick } = useI18n(), { can, signOut } = useSession(), { user, role, hasCustody } = useSignedIn(), changeLocale = useChangeLocale(), toast = useToast();
   const [open, setOpen] = useState(false), { pathname } = useLocation();
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
   useEffect(() => {
@@ -22,7 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
     document.body.style.overflow = 'hidden'; addEventListener('keydown', close);
     return () => { document.body.style.overflow = ''; removeEventListener('keydown', close); };
   }, [open]);
-  const visible = MODULES.filter((m) => !m.permission || can(m.permission));
+  const visible = MODULES.filter((m) => (!m.permission || can(m.permission)) && (m.key !== 'ownCustody' || hasCustody));
   const groups = (Object.keys(t.groups) as (keyof Dictionary['groups'])[]).map((key) => ({ key, items: visible.filter((m) => m.group === key) })).filter((g) => g.items.length);
   return (
     <div className="app">

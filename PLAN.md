@@ -9,7 +9,7 @@ Each one ends with something that runs, with tests against a real PostgreSQL.
 | # | Milestone | Modules | Done when |
 |---|---|---|---|
 | 1 | **Foundation** (built, on the local database) | Login, users, roles and permissions, first admin, activity log, clients, parties, work items, expense categories, Arabic/English | An admin can create a role, give it to a user, and that user sees and does only what the role allows |
-| 2 | **Money** | Chart of accounts, bank, cash, custody, transactions, drafts and approval, automatic journal entries, edit and cancel by reversal, invoice photos, opening balances | Every movement is entered once and all account balances match the journal |
+| 2 | **Money** (built, on the local database) | Chart of accounts, bank, cash, custody, transactions, drafts and approval, automatic journal entries, edit and cancel by reversal, invoice photos, opening balances, basic project data | Every movement is entered once and all account balances match the journal |
 | 3 | **Projects** | Projects, contract types, BOQ versions, budgets, progress, contractor contracts and statements, project/client/contractor/supplier cards, alerts | The project card matches the journal, and engineers see only their projects, without profit |
 | 4 | **Reports centre** | Ready-made reports, report builder, saved, shared and recent reports, Excel and PDF | A user builds, saves and exports a report without help |
 | 5 | **Accounting close** | Revenue recognition, manual entries, period and year close, income statement, balance sheet, cash flow, VAT, trial balance | A quarter closes and nothing can be posted into it |
