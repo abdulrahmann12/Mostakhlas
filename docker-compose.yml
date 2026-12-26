@@ -1,0 +1,13 @@
+# Local database only. The app itself runs with npm.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: mostakhlas
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: mostakhlas
+    ports: ["127.0.0.1:5544:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "mostakhlas"], interval: 2s, retries: 20 }
+volumes:
+  db:

@@ -1,0 +1,73 @@
+import type { Permission } from '@mostakhlas/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { BrowserRouter, Link, Route, Routes } from 'react-router';
+import { AccountPage } from '../features/auth/AccountPage.tsx';
+import { LoginPage } from '../features/auth/LoginPage.tsx';
+import { NewPasswordPage } from '../features/auth/NewPasswordPage.tsx';
+import { ActivityPage } from '../features/activity/ActivityPage.tsx';
+import { HomePage } from '../features/home/HomePage.tsx';
+import { CategoriesPage, ClientsPage, PartiesPage, WorkItemsPage } from '../features/records/pages.tsx';
+import { RolePage } from '../features/roles/RolePage.tsx';
+import { RolesPage } from '../features/roles/RolesPage.tsx';
+import { UsersPage } from '../features/users/UsersPage.tsx';
+import { ApiError, onRefused } from '../shared/api.ts';
+import { I18nProvider, useI18n } from '../shared/i18n/index.tsx';
+import { SESSION_KEY, SessionProvider, useSession } from '../shared/session.tsx';
+import { Empty, LoadError, Skeleton, ToastProvider } from '../shared/ui/feedback.tsx';
+import { Layout } from './Layout.tsx';
+
+const client = new QueryClient({
+  defaultOptions: { queries: { staleTime: 15_000, retry: (times, error) => times < 2 && error instanceof ApiError && error.code === 'network' } },
+});
+onRefused((code, reading) => {
+  if (code === 'unauthenticated') client.setQueryData(SESSION_KEY, null);
+  // Access changed: ask again who is signed in and what they may do.
+  if (code === 'forbidden' || code === 'password_change_required') void client.invalidateQueries({ queryKey: SESSION_KEY });
+  // The screen shows old data: load it again, so opening the record a second time works.
+  if (!reading && (code === 'stale' || code === 'not_found')) void client.invalidateQueries();
+});
+
+function NotFound() {
+  const { t } = useI18n();
+  return <Empty text={t.common.notFound}><Link className="button" to="/">{t.common.goHome}</Link></Empty>;
+}
+function Allowed({ permission, children }: { permission: Permission; children: ReactNode }) {
+  const { can } = useSession(), { t } = useI18n();
+  return can(permission) ? children : <Empty text={t.errors.forbidden}><Link className="button" to="/">{t.common.goHome}</Link></Empty>;
+}
+function Pages() {
+  const { session } = useSession();
+  if (!session) return <LoginPage />;
+  if (session.user.mustChangePassword) return <NewPasswordPage />;
+  const guard = (permission: Permission, page: ReactNode) => <Allowed permission={permission}>{page}</Allowed>;
+  return (
+    <Layout>
+      <Routes>
+        <Route index element={<HomePage />} />
+        <Route path="account" element={<AccountPage />} />
+        <Route path="clients" element={guard('clients.view', <ClientsPage />)} />
+        <Route path="parties" element={guard('parties.view', <PartiesPage />)} />
+        <Route path="work-items" element={guard('workItems.view', <WorkItemsPage />)} />
+        <Route path="categories" element={guard('categories.view', <CategoriesPage />)} />
+        <Route path="users" element={guard('users.view', <UsersPage />)} />
+        <Route path="roles" element={guard('roles.view', <RolesPage />)} />
+        <Route path="roles/new" element={guard('roles.create', <RolePage key="new" />)} />
+        <Route path="roles/:id" element={guard('roles.view', <RolePage key="edit" />)} />
+        <Route path="activity" element={guard('audit.view', <ActivityPage />)} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Layout>
+  );
+}
+export function App() {
+  return (
+    <QueryClientProvider client={client}>
+      <I18nProvider>
+        <SessionProvider loading={<Skeleton rows={3} />} failed={(error, retry) => <LoadError error={error} retry={retry} />}>
+          <ToastProvider><BrowserRouter><Pages /></BrowserRouter></ToastProvider>
+        </SessionProvider>
+      </I18nProvider>
+    </QueryClientProvider>
+  );
+}

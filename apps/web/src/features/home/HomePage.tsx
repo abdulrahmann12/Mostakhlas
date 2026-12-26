@@ -1,0 +1,36 @@
+import type { AuditEntry, Page } from '@mostakhlas/shared';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
+import { type AppModule, MODULES } from '../../app/modules.ts';
+import { api } from '../../shared/api.ts';
+import { useI18n } from '../../shared/i18n/index.tsx';
+import { useSession, useSignedIn } from '../../shared/session.tsx';
+import { Empty, LoadError, Skeleton } from '../../shared/ui/feedback.tsx';
+import { PageHead } from '../../shared/ui/page.tsx';
+import { ActivityList } from '../activity/ActivityList.tsx';
+
+export function HomePage() {
+  const { t, date } = useI18n(), { can } = useSession(), { user } = useSignedIn(), now = new Date();
+  const counted = MODULES.filter((m) => (m.group === 'records' || m.group === 'setup' || m.key === 'users') && m.permission && can(m.permission));
+  const greeting = now.getHours() < 12 ? t.home.morning : t.home.evening;
+  return (
+    <>
+      <PageHead title={greeting(user.name.split(' ')[0]!)} about={date(now.toISOString())} />
+      <div className="cards">{counted.map((m) => <CountCard key={m.key} module={m} />)}</div>
+      {can('audit.view') && <Latest />}
+    </>
+  );
+}
+function CountCard({ module: { key, path, icon: Icon } }: { module: AppModule }) {
+  const { t } = useI18n(), { data } = useQuery({ queryKey: ['count', path], queryFn: () => api.get<Page<unknown>>(path + '?pageSize=1') });
+  return <Link className="card home-card" to={path}><span className="tile"><Icon /></span><div><strong>{data?.total ?? '–'}</strong><span className="muted">{t.modules[key]}</span></div></Link>;
+}
+function Latest() {
+  const { t } = useI18n(), { data, error, refetch } = useQuery({ queryKey: ['activity', 'latest'], queryFn: () => api.get<Page<AuditEntry>>('/activity?pageSize=6') });
+  return (
+    <section className="section">
+      <header><h2>{t.home.latest}</h2><Link className="link" to="/activity">{t.home.seeAll}</Link></header>
+      <div className="card">{error && !data ? <LoadError error={error} retry={() => void refetch()} /> : !data ? <Skeleton rows={4} /> : data.items.length ? <ActivityList items={data.items} /> : <Empty text={t.home.nothing} />}</div>
+    </section>
+  );
+}

@@ -1,0 +1,43 @@
+.app { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100dvh; }
+.side { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 22px; padding: 22px 14px 14px; background: var(--card); border-inline-end: 1px solid var(--line); overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 10px; padding-inline: 10px; font-size: 18px; font-weight: 600; }
+.brand img { width: 30px; height: 30px; }
+.side nav { display: grid; gap: 18px; }
+.side nav h2 { padding: 0 12px 6px; font-size: 13px; font-weight: 500; color: var(--soft); }
+.side nav a { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 12px; border-radius: var(--control); color: var(--soft); }
+.side nav a:hover { background: var(--page); color: var(--ink); }
+.side nav a[aria-current] { background: var(--tint); color: var(--accent-deep); font-weight: 600; }
+.me { display: grid; gap: 4px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+.me > a { padding: 6px 12px; border-radius: var(--control); }
+.me > a:hover, .me > a[aria-current] { background: var(--page); }
+.me strong, .me small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me .row { flex-wrap: nowrap; gap: 4px; }
+.me button { flex: 1; min-height: 38px; padding: 0 8px; border: 0; background: none; font-size: 14px; font-weight: 500; color: var(--soft); }
+.me button:hover { background: var(--page); color: var(--ink); }
+.top { display: none; }
+main { width: 100%; max-width: 1160px; margin-inline: auto; padding: 36px 36px 80px; }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.narrow { display: grid; gap: 20px; max-width: 560px; }
+.section { margin-top: 36px; }
+.section > header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 12px; color: var(--soft); }
+.back:hover { color: var(--ink); }
+.home-card { grid-template-columns: auto 1fr; align-items: center; }
+.home-card strong { display: block; font-size: 24px; line-height: 1.2; font-weight: 600; }
+
+.gate { display: grid; place-content: center; grid-template-columns: min(420px, 100%); gap: 20px; min-height: 100dvh; padding: 24px 16px; }
+.gate .brand { justify-content: center; font-size: 22px; }
+.gate .card { display: grid; gap: 22px; padding: 30px 28px; }
+.gate .primary { width: 100%; min-height: 48px; }
+.gate > button { justify-self: center; border: 0; background: none; color: var(--soft); font-weight: 500; }
+
+@media (max-width: 900px) {
+  .app { display: block; }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; height: 60px; padding-inline: 6px 8px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .side { display: none; }
+  .side.open { display: flex; position: fixed; inset: 0; z-index: 6; padding-bottom: 22px; }
+  .side .shut { margin-inline-start: auto; }
+  main { padding: 22px 16px 72px; }
+  h1 { font-size: 23px; }
+}
+@media (min-width: 901px) { .side .shut { display: none; } }

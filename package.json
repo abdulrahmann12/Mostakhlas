@@ -3,13 +3,25 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "node server/index.js --dev",
     "build": "vite build web",
     "start": "vite build web && node server/index.js",
     "build:link": "vite build web --mode link",
-    "test": "node --test test/*.test.js"
+    "test": "npm run typecheck && npm run test:demo && npm run test:api && npm run test:web",
+    "api": "node --env-file=.env --watch apps/api/src/main.ts",
+    "migrate": "node --env-file-if-exists=.env apps/api/src/commands/migrate.ts",
+    "create-admin": "node --env-file-if-exists=.env apps/api/src/commands/create-admin.ts",
+    "test:api": "node --env-file=.env --test --test-timeout=60000 apps/api/test/*.test.ts",
+    "typecheck": "tsc -p . && tsc -p apps/web",
+    "test:demo": "node --test test/*.test.js",
+    "web": "vite apps/web",
+    "build:app": "vite build apps/web",
+    "start:app": "node --env-file-if-exists=.env apps/api/src/main.ts",
+    "test:web": "node --env-file=.env --test --test-timeout=90000 apps/web/test/*.test.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
@@ -19,9 +31,19 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "puppeteer-core": "^25.19.0",
+    "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-singlefile": "^2.3.4"
-  }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

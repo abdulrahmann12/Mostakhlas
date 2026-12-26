@@ -1,0 +1,8 @@
+.activity li { padding: 13px 18px; border-bottom: 1px solid var(--line); }
+.activity li:last-child { border-bottom: 0; }
+.activity li > div { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; }
+.activity time { font-size: 14px; color: var(--soft); }
+.activity summary { width: fit-content; margin-top: 4px; font-size: 14px; color: var(--accent); cursor: pointer; }
+.activity dl { display: grid; gap: 6px; margin-top: 8px; padding: 12px 14px; border-radius: var(--control); background: var(--page); font-size: 14.5px; }
+.activity dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; }
+.activity dt { color: var(--soft); }

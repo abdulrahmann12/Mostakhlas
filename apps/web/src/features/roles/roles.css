@@ -1,0 +1,15 @@
+.matrix td, .matrix thead th:not(:first-child) { text-align: center; }
+.matrix tbody th { font-size: 15.5px; color: var(--ink); }
+.matrix tbody tr:last-child > * { border-bottom: 0; }
+.matrix label { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.matrix input { display: block; margin-inline: auto; }
+.matrix label input { margin: 0; }
+.role-form { display: grid; gap: 20px; }
+.role-names { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px; }
+
+@media (max-width: 720px) {
+  .matrix tbody tr { grid-template-columns: repeat(4, 1fr); row-gap: 10px; }
+  .matrix tbody th { grid-column: 1 / -1; padding: 0; border: 0; }
+  .matrix tbody td, .matrix tbody td:first-child { grid-column: auto; display: grid; justify-items: center; gap: 4px; }
+  .matrix tbody td::before { content: attr(data-label) !important; font-size: 13.5px; }
+}

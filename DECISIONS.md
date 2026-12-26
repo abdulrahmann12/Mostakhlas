@@ -25,3 +25,14 @@
 
 ## Not in the demo
 Login, manual journal entries, period and year close, cash flow statement, Excel/PDF export, printing, alert thresholds, legacy Excel import.
+
+# Production system
+
+- **Express, not NestJS.** The brief preferred NestJS. The same structure (a folder per feature, routes, service) needs much less code in Express, and one shared set of validation rules serves both the form and the API.
+- **TypeScript runs directly on Node 24**, with no build step for the API. SQL is written by hand, in numbered migration files.
+- **Sessions are stored in the database**, not in a token the browser holds, so stopping a user or changing a role takes effect on the next click.
+- **The Owner role always has every permission** and cannot be changed. There is always at least one active owner. Nobody can give out, or edit, more access than they have.
+- **Ready roles** can be edited but not deleted. Accountants start without access to users and roles.
+- **Forgotten passwords** are reset by an administrator, because there is no email service yet.
+- **Two people editing the same record:** the second save is refused with an explanation, never silently merged.
+- **Same name, different spelling** (أحمد / احمد, ة / ه, ى / ي) counts as a duplicate, and search finds both.

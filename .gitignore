@@ -8,3 +8,5 @@ server/db.json.tmp
 # customer brief: private, this repo is public
 claude-code-prompt.md
 data/
+!.env.example
+*.tsbuildinfo
