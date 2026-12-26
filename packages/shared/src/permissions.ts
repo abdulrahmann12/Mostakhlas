@@ -5,7 +5,13 @@ export const PERMISSION_MODULES = {
   ownCustody: ['view', 'create'],
   cashAccounts: ['view', 'create', 'edit', 'delete'],
   openings: ['view', 'edit'],
+  /** Every project, with contract value, client payments and profit. */
   projects: ['view', 'create', 'edit', 'delete'],
+  /** For an engineer: only assigned projects, with cost but no profit. "create" records progress. */
+  ownProjects: ['view', 'create'],
+  contracts: ['view', 'create', 'edit', 'delete'],
+  /** "edit" dismisses alerts and changes the limits. */
+  alerts: ['view', 'edit'],
   users: ['view', 'create', 'edit'],
   roles: ['view', 'create', 'edit', 'delete'],
   audit: ['view'],

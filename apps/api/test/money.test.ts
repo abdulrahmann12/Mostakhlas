@@ -16,6 +16,8 @@ const villa = await made(owner, '/projects', project('فيلا')), office = awai
 const custody = await made(owner, '/cash-accounts', { name: 'عهدة أولى', holderUserId: holderId }), custody2 = await made(owner, '/cash-accounts', { name: 'عهدة تانية', holderUserId: secondId });
 const { bank, cash } = Object.fromEntries((await owner.get('/cash-accounts/balances')).body.map((a: any) => [{ BANK: 'bank', MAIN_CASH: 'cash' }[a.type as string] ?? a.id, a.id])) as { bank: number; cash: number };
 const item = 1, category = 1;
+const contract = (partyId: number) => made(owner, '/contracts', { projectId: villa, partyId, workItemId: item, lines: [{ description: 'أعمال', unit: 'م', qty: 10, rate: 100_00 }] });
+await contract(contractor);
 
 const day = '2026-03-10';
 const tx = (type: string, amount: number, more = {}) => ({ type, amount, date: day, requestKey: randomUUID(), ...more });
@@ -79,7 +81,7 @@ test('cancelled twice at the same moment, or dated in the future: one reversal, 
   assert.deepEqual(r.map((x) => x.status).sort(), [204, 409]); assert.equal((await acc.get('/transactions/' + id)).body.cancelledOn, '2090-01-01'); await soundBooks();
 });
 test('a draft whose supplier or item was archived meanwhile is still approved whole', async () => {
-  const party = await made(owner, '/parties', { name: 'مقاول مؤقت', type: 'CONTRACTOR' }), { id } = (await add(holder, 'CONTRACTOR_PAYMENT', 3_00, { projectId: villa, workItemId: item, partyId: party })).body;
+  const party = await made(owner, '/parties', { name: 'مقاول مؤقت', type: 'CONTRACTOR' }); await contract(party); const { id } = (await add(holder, 'CONTRACTOR_PAYMENT', 3_00, { projectId: villa, workItemId: item, partyId: party })).body;
   assert.equal((await owner.del('/parties/' + party)).body.result, 'archived'); assert.equal((await acc.post('/transactions/approve', { items: [{ id, version: 1 }] })).status, 204); await soundBooks();
 });
 test('a document number is used once, until it is cancelled', async () => {

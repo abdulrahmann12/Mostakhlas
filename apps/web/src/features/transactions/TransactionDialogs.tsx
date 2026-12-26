@@ -1,9 +1,9 @@
-import type { Transaction, TransactionType } from '@mostakhlas/shared';
+import type { Transaction, TransactionInput, TransactionType } from '@mostakhlas/shared';
 import { type ReactNode, createContext, use, useMemo, useState } from 'react';
 import { TransactionDialog } from './TransactionDialog.tsx';
 import { TransactionForm } from './TransactionForm.tsx';
 
-export interface Preset { type?: TransactionType; copy?: Transaction; edit?: Transaction }
+export interface Preset { type?: TransactionType; copy?: Transaction; edit?: Transaction; /** Filled in before the person starts. */ values?: Partial<Pick<TransactionInput, 'projectId' | 'workItemId' | 'partyId' | 'amount'>> }
 interface Dialogs { create: (preset?: Preset) => void; open: (id: number) => void }
 const Context = createContext<Dialogs>({ create: () => {}, open: () => {} });
 /** Opens the transaction form or details from any page. */

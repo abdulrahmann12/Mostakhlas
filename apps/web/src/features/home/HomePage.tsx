@@ -8,6 +8,8 @@ import { useI18n } from '../../shared/i18n/index.tsx';
 import { useSession, useSignedIn } from '../../shared/session.tsx';
 import { Empty, LoadError, Skeleton } from '../../shared/ui/feedback.tsx';
 import { PageHead } from '../../shared/ui/page.tsx';
+import { AlertsSummary } from '../alerts/AlertsPage.tsx';
+import { MyProjects } from '../projects/MyProjects.tsx';
 import { Balances } from '../custody/Balances.tsx';
 import { MyCustody } from '../transactions/MyCustody.tsx';
 import { useTransactionDialogs } from '../transactions/TransactionDialogs.tsx';
@@ -21,7 +23,9 @@ export function HomePage() {
     <>
       <PageHead title={greeting(user.name.split(' ')[0]!)} about={date(now.toISOString())}>{can('transactions.create') && <button className="primary" onClick={() => create()}><Plus />{t.tx.add}</button>}</PageHead>
       {can('ownCustody.view') && !can('transactions.view') && <MyCustody />}
+      {can('ownProjects.view') && !can('projects.view') && <MyProjects />}
       {can('cashAccounts.view') && <Balances />}
+      {can('alerts.view') && <AlertsSummary />}
       {counted.length > 0 && <div className="cards section">{counted.map((m) => <CountCard key={m.key} module={m} />)}</div>}
       {can('audit.view') && <Latest />}
     </>

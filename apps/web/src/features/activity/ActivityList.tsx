@@ -25,7 +25,8 @@ function Changes({ changes }: { changes: NonNullable<AuditEntry['changes']> }) {
     if (value === null || value === '') return t.activity.empty;
     if (typeof value === 'boolean') return value ? t.activity.yes : t.activity.no;
     if (field === 'type') return t.partyTypes[value as keyof Dictionary['partyTypes']] ?? t.types[value as keyof Dictionary['types']] ?? String(value);
-    if (field === 'amount' || field === 'supervisionFee') return money(value as number);
+    if (field === 'kind') return t.boqKinds[value as keyof Dictionary['boqKinds']] ?? String(value);
+    if (['amount', 'supervisionFee', 'materials', 'labour'].includes(field)) return money(value as number);
     if (field === 'date') return date(String(value));
     if (field === 'costType') return t.costTypes[value as keyof Dictionary['costTypes']];
     if (field === 'contractType') return t.contractTypes[value as keyof Dictionary['contractTypes']];

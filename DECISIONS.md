@@ -49,3 +49,13 @@ Login, manual journal entries, period and year close, cash flow statement, Excel
 - **Future dates and negative balances warn**, they do not block.
 - **The same form sent twice** (double click, weak connection) is saved once. If something was changed before sending again, the system says the first one is already saved instead of hiding the change.
 - **Invoice photos are kept in the database** for now, up to 6 for each transaction, made smaller on the phone first. Moving them to file storage later changes one file (`photos.ts`).
+
+## Projects and contracts
+- **Every number on a card is added up from the journal**, the same place the accounts come from. Only the plan is stored: BOQ, expected cost, progress, contracts and statements.
+- **A statement does not touch the accounts.** It says what the contractor has earned. Cost is recorded when they are paid, as in the brief, and "due now" is earned minus paid.
+- **A contractor payment needs a contract** for the same contractor, project and work item (assumption 6). A payment above what is due warns, it does not block. A contract with payments, even drafts or cancelled ones, cannot be deleted or moved to another contractor, project or item.
+- **One statement per contract per day, and one progress entry per project per day.** Neither can be in the future. BOQ dates can be before 2026.
+- **Engineers get their own permission** ("My projects"). They see only projects they were added to, with cost, expected cost and progress. The server never sends them contract value, client payments, profit or contractor contracts.
+- **Every change to expected cost is kept** with the numbers before and after, who changed it, and the reason if one was given.
+- **Alerts are worked out when they are opened**, so there is no nightly job and an alert goes away when its cause does. A dismissed alert needs a reason, and comes back if the problem gets worse. The brief's bank-to-cash matching alert is not needed: a transfer is one entry with both sides.
+- **Open question: projects that started before 2026.** The client's opening balance is shown on its own line and is not part of "client paid" or profit. But progress and contract value cover the whole project, while payments and cost start in 2026. So on fixed contracts "profit so far" and "left on the contract" are too high for these projects. On percentage contracts the opening balance is also left out of the client's balance and of the "client money finished" alert. Both wait for the customer to say how to treat the earlier work.

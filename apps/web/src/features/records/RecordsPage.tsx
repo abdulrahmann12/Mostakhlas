@@ -4,6 +4,7 @@ import { type LucideIcon, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { api, errorCode, queryString } from '../../shared/api.ts';
 import type { Dictionary } from '../../shared/i18n/ar.ts';
+import { Link } from 'react-router';
 import { useI18n } from '../../shared/i18n/index.tsx';
 import { useSession } from '../../shared/session.tsx';
 import { ConfirmDialog } from '../../shared/ui/Dialog.tsx';
@@ -16,6 +17,8 @@ interface Props<T> {
   endpoint: string;
   icon: LucideIcon;
   nameOf: (row: T) => string;
+  /** Where the name leads. Without it, the name opens the form. */
+  href?: (row: T) => string | null;
   columns: Column<T>[];
   /** Other words where archiving means something else, like closing a project. */
   words?: Partial<Pick<Dictionary['common'], 'archived' | 'restore' | 'restored' | 'deleteNote' | 'movedToArchive' | 'emptyArchive'>>;
@@ -25,7 +28,7 @@ interface Props<T> {
 const PAGE_SIZE = 25;
 
 /** The list page shared by all simple records: search, add, edit, delete, archive and restore. */
-export function RecordsPage<T extends Stored>({ module, endpoint, icon, nameOf, columns, filters, form, words }: Props<T>) {
+export function RecordsPage<T extends Stored>({ module, endpoint, icon, nameOf, href, columns, filters, form, words }: Props<T>) {
   const { t: all } = useI18n(), t = { ...all, common: { ...all.common, ...words } }, { can } = useSession(), client = useQueryClient(), toast = useToast(), list = useListState();
   const [editing, setEditing] = useState<T | 'new' | null>(null), [deleting, setDeleting] = useState<T | null>(null);
   const allowed = (action: string) => can(`${module}.${action}` as Permission);
@@ -41,7 +44,7 @@ export function RecordsPage<T extends Stored>({ module, endpoint, icon, nameOf, 
     setDeleting(null); await refresh(); toast(result === 'deleted' ? t.common.deleted : t.common.movedToArchive);
   };
   const add = allowed('create') && <button className="primary" onClick={() => setEditing('new')}><Plus />{t.addNew[module]}</button>;
-  const name: Column<T> = { key: 'name', label: t.fields.name, cell: (row) => (allowed('edit') && !row.archivedAt ? <button className="name-button" onClick={() => setEditing(row)}>{nameOf(row)}</button> : <strong>{nameOf(row)}</strong>) };
+  const name: Column<T> = { key: 'name', label: t.fields.name, cell: (row) => (href?.(row) ? <Link className="link" to={href(row)!}>{nameOf(row)}</Link> : allowed('edit') && !row.archivedAt ? <button className="name-button" onClick={() => setEditing(row)}>{nameOf(row)}</button> : <strong>{nameOf(row)}</strong>) };
   const actions = (row: T) => (row.archivedAt
     ? <button onClick={() => restore(row)}><RotateCcw />{t.common.restore}</button>
     : <>{allowed('edit') && <button className="icon" title={t.common.edit} aria-label={`${t.common.edit}: ${nameOf(row)}`} onClick={() => setEditing(row)}><Pencil /></button>}{allowed('delete') && <button className="icon" title={t.common.delete} aria-label={`${t.common.delete}: ${nameOf(row)}`} onClick={() => setDeleting(row)}><Trash2 /></button>}</>);

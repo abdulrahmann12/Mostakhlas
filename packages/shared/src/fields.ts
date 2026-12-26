@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 /** Field errors are codes. The website turns them into Arabic or English. */
-export type FieldError = 'required' | 'too_long' | 'invalid' | 'invalid_email' | 'invalid_phone' | 'password_short' | 'password_mismatch' | 'password_same' | 'password_wrong' | 'duplicate' | 'permission_unknown' | 'parent_invalid' | 'date_range' | 'amount_invalid' | 'project_closed' | 'locked';
-export type ErrorCode = 'validation' | 'unauthenticated' | 'bad_credentials' | 'locked_out' | 'forbidden' | 'not_found' | 'conflict' | 'stale' | 'password_change_required' | 'role_in_use' | 'role_system' | 'last_admin' | 'own_account' | 'too_large' | 'bad_origin' | 'internal' | 'network' | 'balance_not_zero' | 'drafts_waiting' | 'account_system' | 'no_custody' | 'project_closed' | 'photo_invalid' | 'already_saved';
+export type FieldError = 'required' | 'too_long' | 'invalid' | 'invalid_email' | 'invalid_phone' | 'password_short' | 'password_mismatch' | 'password_same' | 'password_wrong' | 'duplicate' | 'date_used' | 'permission_unknown' | 'parent_invalid' | 'date_range' | 'amount_invalid' | 'project_closed' | 'locked' | 'date_future' | 'no_contract' | 'boq_exists' | 'boq_first' | 'boq_negative' | 'line_used' | 'statement_empty';
+export type ErrorCode = 'validation' | 'unauthenticated' | 'bad_credentials' | 'locked_out' | 'forbidden' | 'not_found' | 'conflict' | 'stale' | 'password_change_required' | 'role_in_use' | 'role_system' | 'last_admin' | 'own_account' | 'too_large' | 'bad_origin' | 'internal' | 'network' | 'balance_not_zero' | 'drafts_waiting' | 'account_system' | 'no_custody' | 'project_closed' | 'photo_invalid' | 'already_saved' | 'boq_first' | 'boq_negative' | 'contract_paid';
 
 const code = (error: FieldError) => ({ error });
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -19,10 +19,10 @@ export const choice = <const T extends readonly [string, ...string[]]>(values: T
 /** Sent back with an edit, so two people cannot silently overwrite each other. */
 export const version = z.number(code('invalid')).int(code('invalid'));
 
-/** { field: code } for the first problem in each field. */
+/** { field: code } for the first problem in each field. A field inside a row is also named in full: lines.0.qty */
 export function fieldErrors(error: z.ZodError): Record<string, FieldError> {
   const out: Record<string, FieldError> = {};
-  for (const issue of error.issues) out[String(issue.path[0] ?? 'form')] ??= issue.message as FieldError;
+  for (const issue of error.issues) for (const name of [String(issue.path[0] ?? 'form'), ...(issue.path.length > 1 ? [issue.path.join('.')] : [])]) out[name] ??= issue.message as FieldError;
   return out;
 }
 
@@ -35,3 +35,5 @@ const whole = z.number(code('required')).refine(Number.isInteger, code('amount_i
 export const amount = whole.positive(code('amount_invalid')).max(MAX_MONEY, code('amount_invalid'));
 export const amountOrZero = whole.min(0, code('amount_invalid')).max(MAX_MONEY, code('amount_invalid'));
 export const signedAmount = whole.min(-MAX_MONEY, code('amount_invalid')).max(MAX_MONEY, code('amount_invalid'));
+export const percent = z.number(code('required')).min(0, code('invalid')).max(100, code('invalid')).multipleOf(0.01, code('invalid'));
+export const quantity = z.number(code('required')).min(0, code('invalid')).max(99_999_999, code('invalid')).multipleOf(0.001, code('invalid'));

@@ -161,3 +161,76 @@ th.number, td.number { text-align: right; }
   .card td.number { text-align: start; color: var(--ink); }
   .figures { grid-template-columns: 1fr 1fr; }
 }
+
+/* Projects and contracts */
+.meter { display: inline-flex; align-items: center; gap: 10px; min-width: 130px; font-variant-numeric: tabular-nums; }
+.meter i { flex: 1; min-width: 60px; height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.meter b { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.meter.over { color: var(--bad); }
+.meter.over b { background: var(--bad); }
+.bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 36px; padding: 16px 18px; }
+.bars div { display: grid; gap: 4px; }
+.bars dt { font-size: 14px; color: var(--soft); }
+.bars .meter { display: flex; }
+.figures dd small { display: block; line-height: 1.4; }
+.figures:last-child { border-bottom: 0; }
+tr.over > td:first-child { box-shadow: inset 3px 0 var(--bad); }
+[dir=rtl] tr.over > td:first-child { box-shadow: inset -3px 0 var(--bad); }
+tfoot td { font-weight: 600; border-top: 1px solid var(--edge); border-bottom: 0; }
+.note { padding: 12px 16px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
+.notice { display: flex; gap: 10px; padding: 12px 16px; border-radius: var(--control); background: #fff4e0; color: #6d4300; }
+.notice svg { margin-top: 3px; }
+.sections { display: flex; margin: 24px 0 16px; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.rows li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.rows li:last-child { border-bottom: 0; }
+.rows .row { flex-wrap: nowrap; }
+.rows .strong { font-weight: 600; }
+.checks { display: grid; gap: 4px; }
+.checks label { display: flex; align-items: center; gap: 12px; min-height: 42px; cursor: pointer; }
+dialog.wide { width: min(940px, calc(100vw - 32px)); }
+.lines { display: grid; gap: 12px; }
+.lines .line { display: grid; gap: 10px; align-items: start; }
+.contract .line { grid-template-columns: minmax(0, 1fr) 90px 100px 120px 110px 42px; }
+.statement .line { grid-template-columns: minmax(0, 1fr) 90px 110px 110px 120px; }
+.lines .out { display: grid; gap: 6px; }
+.lines .out > span:first-child { font-weight: 500; }
+.lines .out > :last-child { display: flex; align-items: center; min-height: 46px; }
+.lines .what { align-self: center; }
+@media (min-width: 721px) {
+  .lines .line:not(:first-child) .field > label, .lines .line:not(:first-child) .out > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .contract .line:first-child > .icon { margin-top: 31px; }
+}
+.sum { display: flex; flex-wrap: wrap; gap: 4px 28px; flex: 1 0 100%; padding: 11px 15px; border-radius: var(--control); background: var(--page); }
+.sum span { display: inline-flex; gap: 8px; color: var(--soft); }
+.sum strong { color: var(--ink); }
+.alert-list li { align-items: start; }
+.alert-list .tile { background: #fff4e0; color: #7a4b00; }
+.alert-list .text { flex: 1; }
+.print-only { display: none; }
+@media (max-width: 720px) {
+  dialog.wide { width: 100%; }
+  .contract .line, .statement .line { grid-template-columns: 1fr 1fr; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .lines .line > :first-child { grid-column: 1 / -1; }
+  .card tfoot { display: block; border-top: 1px solid var(--edge); }
+  .card tfoot tr { display: grid; gap: 1px; padding: 12px 16px; }
+  .card tfoot td { border: 0; }
+  .line .out { text-align: start; }
+  .sections { margin-inline: -16px; padding-inline: 16px; }
+  .sections .tabs { width: 100%; }
+  .sections .tabs button { flex: 1 0 auto; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 14mm; }
+  body { background: #fff; font-size: 12px; }
+  .side, .top, .page-head .row, .back, .toast, .no-print { display: none !important; }
+  .card { border-radius: 0; border-color: #888; }
+  tr, .rows li, .figures, .signatures { break-inside: avoid; }
+  .bar { break-after: avoid; }
+  th, td { padding: 6px 8px; border-color: #888; }
+  .print-only { display: grid; }
+  .signatures { grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px; text-align: center; }
+}
+.cards small { display: block; margin-bottom: 4px; }
+.cards .meter { display: flex; }
+.number-link:hover { color: var(--accent); text-decoration: underline; }

@@ -22,7 +22,7 @@ export function useForm<S extends z.ZodType, Values extends Record<string, unkno
   const patch = (changes: Partial<Values>) => {
     const next = { ...values, ...changes }, now = check(next);
     setValues(next);
-    setFields(Object.fromEntries(Object.entries(fields).flatMap(([name, old]) => (name in changes ? (now[name] ? [[name, now[name]]] : []) : [[name, old]]))));
+    setFields(Object.fromEntries(Object.entries(fields).flatMap(([name, old]) => (name.split('.')[0]! in changes ? (now[name] ? [[name, now[name]]] : []) : [[name, old]]))));
   };
   const set = <K extends keyof Values & string>(name: K, value: Values[K]) => patch({ [name]: value } as unknown as Partial<Values>);
   /** Starts again from new values, with nothing marked as changed. */

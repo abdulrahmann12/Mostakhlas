@@ -3,6 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import type { z } from 'zod';
 import { type Db, db, many, one, sql } from '../../core/db.ts';
 import { toPiasters } from '../../core/money.ts';
+import { contractRows } from '../contracts/contracts.queries.ts';
 
 const SELECT = sql`SELECT t.id, t.version, t.type, t.status, t.date::text, ${toPiasters(sql`t.amount`)} AS amount, t.from_id AS "fromId", f.name AS "fromName", t.to_id AS "toId", o.name AS "toName",
   t.project_id AS "projectId", p.name AS "projectName", p.archived_at IS NOT NULL AS "projectClosed", t.work_item_id AS "workItemId", w.name AS "workItemName", w.name_en AS "workItemNameEn", t.cost_type AS "costType",
@@ -26,6 +27,9 @@ export async function listTransactions(query: ListQuery, own?: number): Promise<
   if (account) where.push(sql`${account} IN (t.from_id, t.to_id)`);
   if (query.type) where.push(sql`t.type = ${query.type}`);
   if (query.projectId) where.push(sql`t.project_id = ${query.projectId}`);
+  if (query.workItemId) where.push(sql`t.work_item_id = ${query.workItemId}`);
+  if (query.partyId) where.push(sql`t.party_id = ${query.partyId}`);
+  if (query.costType) where.push(sql`t.cost_type = ${query.costType}`);
   if (query.from) where.push(sql`t.date >= ${query.from}`);
   if (query.to) where.push(sql`t.date <= ${query.to}`);
   if (query.q) where.push(sql`position(plain_text(${query.q.replaceAll(',', '')}) in plain_text(concat_ws(' ', t.description, t.document_no, p.name, w.name, w.name_en, k.name, k.name_en, y.name, t.amount, '#' || t.id))) > 0`);
@@ -55,15 +59,16 @@ export async function myCustody(userId: number): Promise<MyCustody> {
 
 /** The choices in the form. A custody holder gets only their own account, and no supplier debts. */
 export async function formOptions(own: { id: number; name: string } | null): Promise<TransactionOptions> {
-  const [accounts, projects, workItems, categories, parties, supplierDues] = await Promise.all([
+  const [accounts, projects, workItems, categories, suppliers, contracts, supplierDues] = await Promise.all([
     many<TransactionOptions['accounts'][number]>(db, sql`SELECT id, name, type FROM cash_accounts WHERE archived_at IS NULL AND ${own ? sql`id = ${own.id}` : sql`true`} ORDER BY array_position('{MAIN_CASH,BANK,SUB_CUSTODY}', type), name`),
     many<TransactionOptions['projects'][number]>(db, sql`SELECT p.id, p.name, c.name AS "clientName", p.vat_enabled AS "vatEnabled" FROM projects p JOIN clients c ON c.id = p.client_id WHERE p.archived_at IS NULL ORDER BY p.name`),
     many<TransactionOptions['workItems'][number]>(db, sql`SELECT id, name, name_en AS "nameEn" FROM work_items WHERE archived_at IS NULL ORDER BY name`),
     many<TransactionOptions['categories'][number]>(db, sql`SELECT id, name, name_en AS "nameEn" FROM admin_categories WHERE archived_at IS NULL ORDER BY name`),
-    many<{ id: number; name: string; type: string }>(db, sql`SELECT id, name, type FROM parties WHERE archived_at IS NULL AND type IN ('CONTRACTOR', 'SUPPLIER') ORDER BY name`),
+    many<TransactionOptions['suppliers'][number]>(db, sql`SELECT id, name FROM parties WHERE archived_at IS NULL AND type = 'SUPPLIER' ORDER BY name`),
+    contractRows(sql`p.archived_at IS NULL AND y.archived_at IS NULL AND w.archived_at IS NULL`),
     own ? [] : many<TransactionOptions['supplierDues'][number]>(db, sql`SELECT l.party_id AS "partyId", l.project_id AS "projectId", ${toPiasters(sql`sum(l.credit - l.debit)`)} AS amount
       FROM journal_lines l JOIN accounts a ON a.id = l.account_id AND a.code = '2100' LEFT JOIN projects p ON p.id = l.project_id WHERE p.archived_at IS NULL GROUP BY 1, 2 HAVING sum(l.credit - l.debit) > 0`),
   ]);
-  const of = (type: string) => parties.filter((p) => p.type === type).map(({ id, name }) => ({ id, name }));
-  return { accounts, projects, workItems, categories, contractors: of('CONTRACTOR'), suppliers: of('SUPPLIER'), supplierDues };
+  return { accounts, projects, workItems, categories, suppliers, supplierDues,
+    contracts: contracts.map(({ id, partyId, partyName, projectId, projectName, workItemId, workItemName, workItemNameEn, due }) => ({ id, partyId, partyName, projectId, projectName, workItemId, workItemName, workItemNameEn, due: own ? null : due })) };
 }

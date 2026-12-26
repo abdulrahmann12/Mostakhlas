@@ -22,7 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
     document.body.style.overflow = 'hidden'; addEventListener('keydown', close);
     return () => { document.body.style.overflow = ''; removeEventListener('keydown', close); };
   }, [open]);
-  const visible = MODULES.filter((m) => (!m.permission || can(m.permission)) && (m.key !== 'ownCustody' || hasCustody));
+  const visible = MODULES.filter((m) => (!m.permission || can(m.permission)) && (m.key !== 'ownCustody' || hasCustody) && (m.key !== 'ownProjects' || !can('projects.view')));
   const groups = (Object.keys(t.groups) as (keyof Dictionary['groups'])[]).map((key) => ({ key, items: visible.filter((m) => m.group === key) })).filter((g) => g.items.length);
   return (
     <div className="app">

@@ -1,6 +1,6 @@
-import { type CashAccount, type Page, type Project, type Statement, TRANSACTION_TYPES, type Transaction, type TransactionPage } from '@mostakhlas/shared';
+import { type CashAccount, type CostType, type Page, type Project, type Statement, TRANSACTION_TYPES, type Transaction, type TransactionPage } from '@mostakhlas/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowLeftRight, Plus } from 'lucide-react';
+import { ArrowLeftRight, Plus, X } from 'lucide-react';
 import { api, queryString } from '../../shared/api.ts';
 import { useI18n } from '../../shared/i18n/index.tsx';
 import { useSession } from '../../shared/session.tsx';
@@ -52,14 +52,18 @@ export function useTransactionColumns<T>(of: (row: T) => Transaction & { reversa
   ];
 }
 function Movements({ list }: { list: ListState }) {
-  const { t } = useI18n(), columns = useTransactionColumns<Transaction>((x) => x);
-  const path = '/transactions' + queryString({ q: list.q, type: list.type, projectId: list.get('project'), from: list.get('from'), to: list.get('to'), page: list.page, pageSize: PAGE_SIZE });
+  const { t, pick } = useI18n(), columns = useTransactionColumns<Transaction>((x) => x);
+  const path = '/transactions' + queryString({ q: list.q, type: list.type, projectId: list.get('project'), workItemId: list.get('item'), partyId: list.get('party'), costType: list.get('cost'), from: list.get('from'), to: list.get('to'), page: list.page, pageSize: PAGE_SIZE });
   const { data, error, refetch, isPlaceholderData } = useQuery({ queryKey: ['transactions', path], queryFn: () => api.get<TransactionPage>(path), placeholderData: keepPreviousData });
   if (!data) return error ? <LoadError error={error} retry={() => void refetch()} /> : <Skeleton />;
-  const filtered = list.q || list.type || list.get('project') || list.get('from') || list.get('to');
-  if (!data.items.length) return <Empty icon={ArrowLeftRight} text={filtered ? t.tx.empty : t.tx.none} />;
+  // Set by a link from a card. They have no box of their own, so they are shown here and can be removed.
+  const first = data.items[0], linked = [['item', first?.workItemName ? pick(first.workItemName, first.workItemNameEn) : t.fields.workItemId], ['party', first?.partyName ?? t.fields.partyId], ['cost', t.costTypes[list.get('cost') as CostType]]].filter(([key]) => list.get(key!)) as [string, string][];
+  const chips = linked.length > 0 && <div className="toolbar chips"><span className="muted">{t.tx.only}</span>{linked.map(([key, label]) => <button key={key} aria-pressed onClick={() => list.set({ [key]: '' })}>{label}<X /></button>)}</div>;
+  const filtered = linked.length || list.q || list.type || list.get('project') || list.get('from') || list.get('to');
+  if (!data.items.length) return <>{chips}<Empty icon={ArrowLeftRight} text={filtered ? t.tx.empty : t.tx.none} /></>;
   return (
     <>
+      {chips}
       {filtered && <dl className="figures"><div><dt>{t.tx.total}</dt><dd><Money value={data.sum} /></dd></div></dl>}
       <DataTable rows={data.items} dim={isPlaceholderData} faded={(x) => x.status === 'CANCELLED'} columns={[...columns, { key: 'status', label: t.fields.isActive, cell: (x) => x.status !== 'POSTED' && <span className={'badge ' + x.status}>{t.statuses[x.status]}</span> }, { key: 'amount', label: t.fields.amount, number: true, cell: (x) => <strong><Money value={x.amount} /></strong> }]} />
       <Pager list={list} total={data.total} pageSize={PAGE_SIZE} />

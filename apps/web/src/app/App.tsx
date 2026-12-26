@@ -11,7 +11,14 @@ import { CategoriesPage, ClientsPage, PartiesPage, WorkItemsPage } from '../feat
 import { MyCustodyPage } from '../features/transactions/MyCustody.tsx';
 import { CustodyPage } from '../features/custody/CustodyPage.tsx';
 import { OpeningsPage } from '../features/openings/OpeningsPage.tsx';
+import { AlertsPage } from '../features/alerts/AlertsPage.tsx';
+import { ContractPage } from '../features/contracts/ContractPage.tsx';
+import { ContractsPage } from '../features/contracts/ContractsPage.tsx';
+import { StatementPage } from '../features/contracts/StatementPage.tsx';
+import { MyProjectsPage } from '../features/projects/MyProjects.tsx';
+import { ProjectPage } from '../features/projects/ProjectPage.tsx';
 import { ProjectsPage } from '../features/projects/ProjectsPage.tsx';
+import { ClientPage, PartyPage } from '../features/records/cards.tsx';
 import { TransactionsPage } from '../features/transactions/TransactionsPage.tsx';
 import { TransactionDialogs } from '../features/transactions/TransactionDialogs.tsx';
 import { RolePage } from '../features/roles/RolePage.tsx';
@@ -38,15 +45,15 @@ function NotFound() {
   const { t } = useI18n();
   return <Empty text={t.common.notFound}><Link className="button" to="/">{t.common.goHome}</Link></Empty>;
 }
-function Allowed({ permission, children }: { permission: Permission; children: ReactNode }) {
+function Allowed({ permission, children }: { permission: Permission[]; children: ReactNode }) {
   const { can } = useSession(), { t } = useI18n();
-  return can(permission) ? children : <Empty text={t.errors.forbidden}><Link className="button" to="/">{t.common.goHome}</Link></Empty>;
+  return permission.some(can) ? children : <Empty text={t.errors.forbidden}><Link className="button" to="/">{t.common.goHome}</Link></Empty>;
 }
 function Pages() {
   const { session } = useSession();
   if (!session) return <LoginPage />;
   if (session.user.mustChangePassword) return <NewPasswordPage />;
-  const guard = (permission: Permission, page: ReactNode) => <Allowed permission={permission}>{page}</Allowed>;
+  const guard = (permission: Permission | Permission[], page: ReactNode) => <Allowed permission={[permission].flat()}>{page}</Allowed>;
   return (
     <TransactionDialogs><Layout>
       <Routes>
@@ -56,8 +63,16 @@ function Pages() {
         <Route path="custody" element={guard('cashAccounts.view', <CustodyPage />)} />
         <Route path="my-custody" element={guard('ownCustody.view', <MyCustodyPage />)} />
         <Route path="projects" element={guard('projects.view', <ProjectsPage />)} />
+        <Route path="projects/:id" element={guard(['projects.view', 'ownProjects.view'], <ProjectPage />)} />
+        <Route path="my-projects" element={guard('ownProjects.view', <MyProjectsPage />)} />
+        <Route path="contracts" element={guard('contracts.view', <ContractsPage />)} />
+        <Route path="contracts/:id" element={guard('contracts.view', <ContractPage />)} />
+        <Route path="contracts/:id/statements/:statementId" element={guard('contracts.view', <StatementPage />)} />
+        <Route path="alerts" element={guard('alerts.view', <AlertsPage />)} />
         <Route path="openings" element={guard('openings.view', <OpeningsPage />)} />
         <Route path="clients" element={guard('clients.view', <ClientsPage />)} />
+        <Route path="clients/:id" element={guard('projects.view', <ClientPage />)} />
+        <Route path="parties/:id" element={guard('parties.view', <PartyPage />)} />
         <Route path="parties" element={guard('parties.view', <PartiesPage />)} />
         <Route path="work-items" element={guard('workItems.view', <WorkItemsPage />)} />
         <Route path="categories" element={guard('categories.view', <CategoriesPage />)} />

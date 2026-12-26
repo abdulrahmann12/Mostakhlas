@@ -37,10 +37,11 @@ export async function open(width = 1280, locale = 'ar') {
       await (h as ElementHandle<Element>).click(); await idle();
     },
     fill: async (name: string, value: string) => { const s = `[name="${name}"]`; await clickField(s, 3); await page.keyboard.press('Backspace'); await page.type(s, value); },
+    date: async (name: string, value: string) => { await page.waitForSelector(`[name=${name}]`); await page.$eval(`[name=${name}]`, (e, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }, value); },
     choose: async (name: string, words: string) => { await clickField(`[name=${name}]`); await page.type(`[name=${name}]`, words); await page.waitForSelector('[role=option]'); await page.keyboard.press('Enter'); await page.waitForFunction(() => !document.querySelector('[role=listbox]')); },
     closed: () => page.waitForFunction(() => !document.querySelector('dialog')).catch(async () => assert.fail('dialog still open: ' + (await ui.text('dialog')))),
-    signIn: async (email: string, password = PASSWORD) => { await ui.goto('/'); await ui.fill('email', email); await ui.fill('password', password); await page.keyboard.press('Enter'); await page.waitForFunction(() => !document.querySelector('[name=email]')); await idle(); },
-    shot: async (name: string) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: `${shots}/${name}.png` }); } },
+    signIn: async (email: string, password = PASSWORD) => { await ui.goto('/'); await ui.fill('email', email); await ui.fill('password', password); await page.keyboard.press('Enter'); await page.waitForFunction(() => !document.querySelector('[name=email]')).catch(async () => assert.fail(`not signed in: ${await page.$eval('[name=email]', (e) => (e as HTMLInputElement).value)} / ${await ui.text()} / waiting for ${[...pending].map((r) => r.url())}`)); await idle(); },
+    shot: async (name: string, fullPage = false) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: `${shots}/${name}.png`, fullPage }); } },
     fits: async (name: string) => { const w = await page.evaluate(() => document.documentElement.scrollWidth); assert.ok(w <= width, `${name} is wider than the screen: ${w}`); },
   };
   return ui;

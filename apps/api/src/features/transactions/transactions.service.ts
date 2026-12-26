@@ -4,6 +4,8 @@ import { DUPLICATE, type Db, db, many, one, pgError, sql } from '../../core/db.t
 import { AppError, forbidden, invalid, notFound } from '../../core/errors.ts';
 import type { Actor } from '../../core/http.ts';
 import { TODAY, toMoney, toPiasters } from '../../core/money.ts';
+import { contractRows } from '../contracts/contracts.queries.ts';
+import { costItems } from '../projects/figures.ts';
 import { post, reverse } from './journal.ts';
 import { custodyOf, historyOf, transactionById } from './transactions.queries.ts';
 
@@ -44,6 +46,8 @@ async function resolve(on: Db, actor: Actor, office: boolean, input: Transaction
   await active('admin_categories', row.categoryId, 'categoryId', old?.categoryId);
   await active('parties', row.partyId, 'partyId', old?.partyId, sql`type = ${row.type === 'CONTRACTOR_PAYMENT' ? 'CONTRACTOR' : 'SUPPLIER'}`);
   if (row.projectId !== null) await openProject(on, row.projectId, errors);
+  // A contractor is paid for agreed work. The lock keeps the contract from being deleted while this is saved.
+  if (row.type === 'CONTRACTOR_PAYMENT' && !Object.keys(errors).length && !(await one(on, sql`SELECT id FROM contracts WHERE project_id = ${row.projectId} AND party_id = ${row.partyId} AND work_item_id = ${row.workItemId} FOR SHARE`))) errors.partyId = 'no_contract';
   if (Object.keys(errors).length) throw invalid(errors);
 
   let toId: number | null = null;
@@ -196,6 +200,22 @@ export async function transactionDetail(actor: Actor, id: number): Promise<Trans
   return { ...t, can, history: await historyOf(db, id) };
 }
 
+/** Paying a contractor more than the statements approve, or going over the expected cost of a work item. */
+async function limitsPassed(row: Row, old: Transaction | null): Promise<Preview['warnings']> {
+  const out: Preview['warnings'] = [];
+  if (row.projectId === null || row.workItemId === null) return out;
+  const before = old?.status === 'POSTED' && old.projectId === row.projectId && old.workItemId === row.workItemId ? old.amount : 0;
+  if (row.type === 'CONTRACTOR_PAYMENT') {
+    const [contract] = await contractRows(sql`k.project_id = ${row.projectId} AND k.party_id = ${row.partyId} AND k.work_item_id = ${row.workItemId}`);
+    const over = row.amount - (contract!.due + (old?.type === row.type && old.partyId === row.partyId ? before : 0));
+    if (over > 0) out.push({ code: 'overpaid', amount: over });
+  }
+  const item = (await costItems(sql`p.id = ${row.projectId}`)).find((i) => i.workItemId === row.workItemId), expected = item ? item.expectedMaterials + item.expectedLabour : 0;
+  const over = item ? item.materials + item.labour - before + row.amount - expected : 0;
+  if (expected && over > 0) out.push({ code: 'over_budget', amount: over });
+  return out;
+}
+
 /** What would happen, without saving: the balances after it, the VAT part, and anything worth a second look. */
 export async function preview(actor: Actor, input: TransactionInput, editing: number | null): Promise<Preview> {
   const old = editing ? await transactionById(db, editing) : null;
@@ -213,6 +233,7 @@ export async function preview(actor: Actor, input: TransactionInput, editing: nu
       AND abs(date - ${row.date}::date) <= 3 AND id IS DISTINCT FROM ${editing}::int ORDER BY id DESC LIMIT 1`);
     if (twin) warnings.push({ code: 'similar', transaction: office ? twin : undefined });
   }
+  if (office) warnings.push(...(await limitsPassed(row, old)));
   if ((await one<{ future: boolean }>(db, sql`SELECT ${row.date}::date > ${TODAY} AS future`))!.future) warnings.push({ code: 'future' });
   const vat = row.type === 'CLIENT_RECEIPT' && (await one(db, sql`SELECT id FROM projects WHERE id = ${row.projectId} AND vat_enabled`)) ? row.amount - netOfVat(row.amount) : 0;
   return { accounts, vat, warnings };

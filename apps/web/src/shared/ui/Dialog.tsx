@@ -5,14 +5,14 @@ import { errorCode } from '../api.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { ErrorNote } from './feedback.tsx';
 
-interface DialogProps { title: string; onClose: () => void; children: ReactNode; /** Ask before closing, because something was typed. */ dirty?: boolean }
+interface DialogProps { title: string; onClose: () => void; children: ReactNode; /** Ask before closing, because something was typed. */ dirty?: boolean; /** Room for a table of lines. */ wide?: boolean }
 
-export function Dialog({ title, onClose, dirty = false, children }: DialogProps) {
+export function Dialog({ title, onClose, dirty = false, wide, children }: DialogProps) {
   const { t } = useI18n(), ref = useRef<HTMLDialogElement>(null), id = useId(), [asking, setAsking] = useState(false);
   useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
   const leave = () => (dirty ? setAsking(true) : onClose());
   return (
-    <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); leave(); }} onMouseDown={(e) => { if (e.target === ref.current) leave(); }}>
+    <dialog ref={ref} className={wide ? 'wide' : undefined} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); leave(); }} onMouseDown={(e) => { if (e.target === ref.current) leave(); }}>
       <div className="dialog-body">
         <header><h2 id={id}>{title}</h2><button type="button" className="icon" aria-label={t.common.close} onClick={leave}><X /></button></header>
         {asking && (

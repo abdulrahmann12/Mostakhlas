@@ -1,5 +1,5 @@
 import type { Permission } from '@mostakhlas/shared';
-import { ArrowLeftRight, BriefcaseBusiness, Building2, Flag, HardHat, History, House, Layers, type LucideIcon, ReceiptText, ShieldCheck, Users, Wallet, WalletMinimal } from 'lucide-react';
+import { ArrowLeftRight, Bell, BriefcaseBusiness, Building2, FileSignature, Flag, HardHat, History, House, Layers, type LucideIcon, ReceiptText, ShieldCheck, Users, Wallet, WalletMinimal } from 'lucide-react';
 import type { Dictionary } from '../shared/i18n/ar.ts';
 
 export interface AppModule { key: keyof Dictionary['modules']; group: keyof Dictionary['groups']; path: string; icon: LucideIcon; permission?: Permission }
@@ -7,10 +7,13 @@ export interface AppModule { key: keyof Dictionary['modules']; group: keyof Dict
 /** The menu, in order. A person only sees what their role allows. */
 export const MODULES: AppModule[] = [
   { key: 'home', group: 'main', path: '/', icon: House },
+  { key: 'ownProjects', group: 'main', path: '/my-projects', icon: Building2, permission: 'ownProjects.view' },
+  { key: 'alerts', group: 'main', path: '/alerts', icon: Bell, permission: 'alerts.view' },
   { key: 'transactions', group: 'money', path: '/transactions', icon: ArrowLeftRight, permission: 'transactions.view' },
   { key: 'cashAccounts', group: 'money', path: '/custody', icon: Wallet, permission: 'cashAccounts.view' },
   { key: 'ownCustody', group: 'money', path: '/my-custody', icon: WalletMinimal, permission: 'ownCustody.view' },
   { key: 'projects', group: 'records', path: '/projects', icon: Building2, permission: 'projects.view' },
+  { key: 'contracts', group: 'records', path: '/contracts', icon: FileSignature, permission: 'contracts.view' },
   { key: 'clients', group: 'records', path: '/clients', icon: BriefcaseBusiness, permission: 'clients.view' },
   { key: 'parties', group: 'records', path: '/parties', icon: HardHat, permission: 'parties.view' },
   { key: 'workItems', group: 'setup', path: '/work-items', icon: Layers, permission: 'workItems.view' },

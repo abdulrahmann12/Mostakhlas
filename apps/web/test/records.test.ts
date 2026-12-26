@@ -13,7 +13,7 @@ test('add, edit, search, archive and restore', async () => {
   await ui.fill('name', 'عميل تجريبي'); await ui.fill('phone', '0100 555 1234'); await ui.click('حفظ', 'dialog'); await ui.closed(); await ui.sees(/عميل تجريبي/, 'table');
   await ui.click('عميل جديد', '.page-head'); await ui.fill('name', 'عميل تجريبى'); await ui.click('حفظ', 'dialog'); await ui.sees(/موجود قبل كده/, 'dialog');
   await ui.click('إلغاء', 'dialog'); await ui.closed();
-  await ui.click('عميل تجريبي', 'table'); await ui.fill('name', 'اسم جديد'); await ui.click('حفظ', 'dialog'); await ui.closed(); await ui.sees(/اسم جديد/, 'table');
+  await ui.click('تعديل: عميل تجريبي'); await ui.fill('name', 'اسم جديد'); await ui.click('حفظ', 'dialog'); await ui.closed(); await ui.sees(/اسم جديد/, 'table');
   await ui.click('حذف: اسم جديد'); await ui.click('حذف', 'dialog'); await ui.closed(); await ui.sees(/لسه مفيش عملاء/);
   await ui.goto('/parties?type=SUPPLIER'); await ui.click('إضافة جديد', '.page-head'); await ui.fill('name', 'مورد تجريبي'); await ui.shot('party-form'); await ui.click('حفظ', 'dialog'); await ui.closed(); await ui.sees(/مورد تجريبي/, 'table');
   await ui.goto('/work-items'); await ui.click('بند جديد', '.page-head'); await ui.fill('name', 'أسلاك'); await ui.page.waitForFunction(() => document.querySelectorAll('[name=parentId] option').length > 5);

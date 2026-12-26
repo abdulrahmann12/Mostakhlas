@@ -9,11 +9,11 @@ const people = async () => { const both = await Promise.all([open(), open()]); a
 test('two people edit one client: the second is told, opens it again, and saves', async () => {
   await pool.query("INSERT INTO clients (name) VALUES ('مشترك')");
   const [a, b] = await people();
-  for (const ui of [a, b]) { await ui.goto('/clients'); await ui.click('مشترك', 'table'); }
+  for (const ui of [a, b]) { await ui.goto('/clients'); await ui.click('تعديل: مشترك'); }
   await a.fill('phone', '01001112222'); await a.click('حفظ', 'dialog'); await a.closed();
   await b.fill('notes', 'ملاحظة'); await b.click('حفظ', 'dialog'); await b.sees(/حد تاني عدّل/, 'dialog');
   await b.click('إغلاق', 'dialog'); await b.click('اقفل من غير حفظ'); await b.closed();
-  await b.click('مشترك', 'table'); assert.equal(await b.page.$eval('[name=phone]', (e) => (e as HTMLInputElement).value), '01001112222');
+  await b.click('تعديل: مشترك'); assert.equal(await b.page.$eval('[name=phone]', (e) => (e as HTMLInputElement).value), '01001112222');
   await b.fill('notes', 'ملاحظة'); await b.click('حفظ', 'dialog'); await b.closed();
   assert.deepEqual((await pool.query('SELECT phone, notes FROM clients')).rows, [{ phone: '01001112222', notes: 'ملاحظة' }]);
 });
@@ -25,7 +25,7 @@ test('a role that changed while open is not overwritten, even after the page rel
   const reloaded = b.page.waitForResponse((r) => r.url() === base + '/api/roles', { timeout: 25_000 });
   await new Promise((r) => setTimeout(r, 15_500)); await b.page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); }); await reloaded; await b.idle();
   await b.click('حفظ', 'form'); await b.sees(/حد تاني عدّل/);
-  assert.deepEqual((await pool.query('SELECT permissions FROM roles WHERE id = $1', [id])).rows[0].permissions, ['clients.view', 'workItems.view']);
+  assert.deepEqual((await pool.query('SELECT permissions FROM roles WHERE id = $1', [id])).rows[0].permissions, ['ownProjects.view', 'ownProjects.create', 'clients.view', 'workItems.view']);
 });
 test('a session that ended while a form is open leads to sign in', async () => {
   const [a] = await people(); await a.goto('/clients'); await a.click('عميل جديد', '.page-head'); await a.fill('name', 'x');

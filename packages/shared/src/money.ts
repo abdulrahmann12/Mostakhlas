@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { START_DATE, amount, amountOrZero, choice, date, id, optionalId, optionalText, requiredText, signedAmount, version } from './fields.ts';
+import { START_DATE, amount, amountOrZero, choice, date, id, optionalId, optionalText, percent, requiredText, signedAmount, version } from './fields.ts';
 import type { AuditEntry, Page, Stored } from './schemas.ts';
 
 export const VAT_RATE = 0.14;
@@ -54,7 +54,7 @@ const filterDate = z.iso.date().optional();
 export const transactionListSchema = z.object({
   q: z.string().trim().max(100).default(''),
   type: z.enum(TRANSACTION_TYPES).optional(), status: z.enum(TRANSACTION_STATUSES).optional(),
-  projectId: filterId, accountId: filterId, from: filterDate, to: filterDate,
+  projectId: filterId, accountId: filterId, workItemId: filterId, partyId: filterId, costType: z.enum(COST_TYPES).optional(), from: filterDate, to: filterDate,
   page: z.coerce.number().int().min(1).max(100_000).default(1), pageSize: z.coerce.number().int().min(1).max(200).default(25),
 });
 export const statementSchema = transactionListSchema.pick({ page: true, pageSize: true }).extend({ from: z.iso.date().default(START_DATE), to: z.iso.date().default('2099-12-31') });
@@ -66,7 +66,7 @@ export const CONTRACT_TYPES = ['FIXED', 'PERCENTAGE'] as const;
 export type ContractType = (typeof CONTRACT_TYPES)[number];
 export const projectSchema = z.object({
   name: requiredText(), clientId: id, location: optionalText(200), contractType: choice(CONTRACT_TYPES),
-  supervisionFee: amountOrZero, supervisionRate: z.number({ error: 'required' }).min(0, { error: 'invalid' }).max(100, { error: 'invalid' }).multipleOf(0.01, { error: 'invalid' }), vatEnabled: z.boolean({ error: 'invalid' }),
+  supervisionFee: amountOrZero, supervisionRate: percent, vatEnabled: z.boolean({ error: 'invalid' }),
 });
 
 export const OPENING_KINDS = ['CASH', 'CLIENT', 'SUPPLIER', 'FIXED_ASSETS', 'VAT'] as const;
@@ -95,10 +95,12 @@ interface Choice { id: number; name: string }
 export interface TransactionOptions {
   accounts: (Choice & { type: CashAccountType })[]; projects: (Choice & { clientName: string; vatEnabled: boolean })[];
   workItems: (Choice & { nameEn: string | null })[]; categories: (Choice & { nameEn: string | null })[];
-  contractors: Choice[]; suppliers: Choice[];
+  suppliers: Choice[];
+  /** What contractors can be paid for. A custody holder does not see the amount due. */
+  contracts: { id: number; partyId: number; partyName: string; projectId: number; projectName: string; workItemId: number; workItemName: string; workItemNameEn: string | null; due: number | null }[];
   /** What is owed to each supplier, by project. */
   supplierDues: { partyId: number; projectId: number | null; amount: number }[];
 }
-export interface Preview { accounts: { id: number; name: string; after: number }[]; vat: number; warnings: { code: 'negative' | 'similar' | 'future'; transaction?: { id: number; date: string; description: string | null } }[] }
+export interface Preview { accounts: { id: number; name: string; after: number }[]; vat: number; warnings: { code: 'negative' | 'similar' | 'future' | 'overpaid' | 'over_budget'; amount?: number; transaction?: { id: number; date: string; description: string | null } }[] }
 export interface MyCustody { account: { id: number; name: string } | null; balance: number; pending: number }
 export interface Opening { kind: OpeningKind; targetId: number | null; name: string | null; detail: string | null; amount: number }

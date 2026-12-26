@@ -1,6 +1,7 @@
 import { type Client, PARTY_TYPES, type Party, type PartyType, type TreeItem } from '@mostakhlas/shared';
 import { BriefcaseBusiness, HardHat, Layers, type LucideIcon, ReceiptText } from 'lucide-react';
 import { useI18n } from '../../shared/i18n/index.tsx';
+import { useSession } from '../../shared/session.tsx';
 import { Tabs } from '../../shared/ui/page.tsx';
 import { RecordsPage } from './RecordsPage.tsx';
 import { ClientForm, PartyForm, TreeForm, useTree } from './forms.tsx';
@@ -8,9 +9,9 @@ import { ClientForm, PartyForm, TreeForm, useTree } from './forms.tsx';
 const phone = (value: string | null) => value && <a href={`tel:${value.replace(/[\s-]/g, '')}`} dir="ltr">{value}</a>;
 
 export function ClientsPage() {
-  const { t } = useI18n();
+  const { t } = useI18n(), { can } = useSession();
   return (
-    <RecordsPage<Client> module="clients" endpoint="/clients" icon={BriefcaseBusiness} nameOf={(r) => r.name}
+    <RecordsPage<Client> module="clients" endpoint="/clients" icon={BriefcaseBusiness} nameOf={(r) => r.name} href={(r) => (can('projects.view') ? `/clients/${r.id}` : null)}
       columns={[{ key: 'phone', label: t.fields.phone, cell: (r) => phone(r.phone) }, { key: 'notes', label: t.fields.notes, cell: (r) => r.notes }]}
       form={(props) => <ClientForm {...props} />} />
   );
@@ -19,7 +20,7 @@ export function PartiesPage() {
   const { t } = useI18n();
   const isType = (value: string): value is PartyType => (PARTY_TYPES as readonly string[]).includes(value);
   return (
-    <RecordsPage<Party> module="parties" endpoint="/parties" icon={HardHat} nameOf={(r) => r.name}
+    <RecordsPage<Party> module="parties" endpoint="/parties" icon={HardHat} nameOf={(r) => r.name} href={(r) => (r.type === 'EMPLOYEE' ? null : `/parties/${r.id}`)}
       columns={[
         { key: 'type', label: t.fields.type, cell: (r) => <span className="badge">{t.partyTypes[r.type]}</span> },
         { key: 'phone', label: t.fields.phone, cell: (r) => phone(r.phone) }, { key: 'notes', label: t.fields.notes, cell: (r) => r.notes },

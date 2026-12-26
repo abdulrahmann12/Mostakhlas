@@ -29,12 +29,12 @@ export function TransactionForm({ preset, onClose }: { preset: Preset; onClose: 
 const EMPTY = { type: 'PROJECT_EXPENSE' as TransactionType, date: '', amount: null as number | null, fromId: null as number | null, custodyId: null as number | null, projectId: null as number | null, workItemId: null as number | null, partyId: null as number | null, categoryId: null as number | null, costType: 'MATERIALS' as 'MATERIALS' | 'LABOUR', documentNo: '', description: '' };
 const fromTransaction = (x: Transaction) => ({ type: x.type, date: x.date, amount: x.amount, fromId: x.fromId, custodyId: x.type === 'CUSTODY_ISSUE' ? x.toId : x.type === 'CUSTODY_RETURN' ? x.fromId : null, projectId: x.projectId, workItemId: x.workItemId, partyId: x.partyId, categoryId: x.categoryId, costType: x.costType ?? 'MATERIALS', documentNo: x.documentNo ?? '', description: x.description ?? '' });
 
-function Loaded({ preset: { type, copy, edit }, options, onClose }: { preset: Preset; options: TransactionOptions; onClose: () => void }) {
+function Loaded({ preset: { type, copy, edit, values: given }, options, onClose }: { preset: Preset; options: TransactionOptions; onClose: () => void }) {
   const { t, pick, money } = useI18n(), { can } = useSession(), client = useQueryClient(), toast = useToast();
   const office = can(edit ? 'transactions.edit' : 'transactions.create');
   const [photos, setPhotos] = useState<Blob[]>([]), [saved, setSaved] = useState(0), again = useRef(false), requestKey = useRef(crypto.randomUUID());
   const source = edit ?? copy;
-  const start = { ...EMPTY, date: today(), fromId: options.accounts[0]?.id ?? null, ...(type && { type }), ...(source && fromTransaction(source)), ...(copy && { date: today(), documentNo: '' }) };
+  const start = { ...EMPTY, date: today(), fromId: options.accounts[0]?.id ?? null, ...(type && { type }), ...given, ...(source && fromTransaction(source)), ...(copy && { date: today(), documentNo: '' }) };
 
   const f = useForm(transactionSchema, start, async (values) => {
     const { id } = await (edit ? api.put<{ id: number }>(`/transactions/${edit.id}`, { ...values, version: edit.version }) : api.post<{ id: number }>('/transactions', { ...values, requestKey: requestKey.current }));
@@ -59,6 +59,12 @@ function Loaded({ preset: { type, copy, edit }, options, onClose }: { preset: Pr
   const debtOptions = debts.map((d, i) => ({ value: i + 1, label: options.suppliers.find((s) => s.id === d.partyId)?.name ?? edit?.partyName ?? '', detail: `${options.projects.find((p) => p.id === d.projectId)?.name ?? t.tx.noProject} · ${t.tx.due} ${money(d.amount)}` }));
   const debt = debts.findIndex((d) => d.partyId === v.partyId && d.projectId === v.projectId) + 1 || null;
 
+  // A contractor is paid for a contract, which already says the project and the work item.
+  const contracts = options.contracts.map((c) => ({ value: c.id, label: c.partyName, detail: [c.projectName, pick(c.workItemName, c.workItemNameEn), c.due !== null && `${t.tx.due} ${money(c.due)}`].filter(Boolean).join(' · ') }));
+  const contract = options.contracts.find((c) => c.partyId === v.partyId && c.projectId === v.projectId && c.workItemId === v.workItemId);
+  // The contract of an older entry may be hidden now, because the contractor or item was archived.
+  const oldContract = !contract && source?.type === 'CONTRACTOR_PAYMENT' && v.partyId === source.partyId ? [{ value: -1, label: source.partyName!, detail: source.projectName ?? '' }] : [];
+
   const chooseType = (next: TransactionType) => f.patch({ type: next, partyId: null, ...(next === 'SUPPLIER_PAYMENT' && { projectId: null }) });
   const choices = office ? typesIn(rule.group) : CUSTODY_TYPES;
   return (
@@ -71,9 +77,11 @@ function Loaded({ preset: { type, copy, edit }, options, onClose }: { preset: Pr
 
         {v.type === 'SUPPLIER_PAYMENT'
           ? <ComboField name="debt" value={debt} error={f.fields.partyId} onBlur={() => {}} onChange={(i) => { const d = i ? debts[i - 1] : null; f.patch({ partyId: d?.partyId ?? null, projectId: d?.projectId ?? null }); }} label={t.tx.supplierDebt} hint={debts.length ? undefined : t.tx.noDebts} options={debtOptions} />
+          : v.type === 'CONTRACTOR_PAYMENT'
+          ? <ComboField name="contract" value={contract?.id ?? oldContract[0]?.value ?? null} error={f.fields.partyId ?? f.fields.projectId} onBlur={() => {}} onChange={(id) => { const c = options.contracts.find((x) => x.id === id); f.patch(c ? { partyId: c.partyId, projectId: c.projectId, workItemId: c.workItemId } : { partyId: null, projectId: null, workItemId: null }); }} label={t.tx.contract} hint={contracts.length ? undefined : t.tx.noContracts} options={[...oldContract, ...contracts]} />
           : needs('projectId') && <ComboField {...f.field('projectId')} label={t.fields.projectId} options={projects} />}
-        {needs('partyId') && v.type !== 'SUPPLIER_PAYMENT' && <ComboField {...f.field('partyId')} label={v.type === 'CONTRACTOR_PAYMENT' ? t.tx.contractor : t.tx.supplier} options={withOld(named(v.type === 'CONTRACTOR_PAYMENT' ? options.contractors : options.suppliers), source?.type === v.type ? source?.partyId : null, source?.partyName)} />}
-        {needs('workItemId') && <ComboField {...f.field('workItemId')} label={t.fields.workItemId} options={withOld(named(options.workItems), source?.workItemId, source?.workItemName)} />}
+        {v.type === 'SUPPLIER_INVOICE' && <ComboField {...f.field('partyId')} label={t.tx.supplier} options={withOld(named(options.suppliers), source?.type === v.type ? source?.partyId : null, source?.partyName)} />}
+        {needs('workItemId') && v.type !== 'CONTRACTOR_PAYMENT' && <ComboField {...f.field('workItemId')} label={t.fields.workItemId} options={withOld(named(options.workItems), source?.workItemId, source?.workItemName)} />}
         {needs('costType') && <ChoiceField {...f.field('costType')} label={t.fields.costType} options={COST_TYPES.map((value) => ({ value, label: t.costTypes[value] }))} />}
         {needs('categoryId') && <ComboField {...f.field('categoryId')} label={t.fields.categoryId} options={withOld(named(options.categories), source?.categoryId, source?.categoryName)} />}
         {needs('custodyId') && <SelectField {...f.field('custodyId')} label={t.fields.custodyId} options={named(holders)} />}
