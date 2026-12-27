@@ -18,6 +18,9 @@ const { pool, db, sql } = await import('../src/core/db.ts');
 const { app } = await import('../src/app.ts');
 const { hashPassword } = await import('../src/features/auth/passwords.ts');
 export { db, sql, pool, migrate };
+/** What the last migration adds. Each test makes its own people, so the list starts empty. */
+export const firstUsers = (await pool.query('SELECT u.email, u.must_change_password, r.key FROM users u JOIN roles r ON r.id = u.role_id')).rows;
+await pool.query('DELETE FROM users');
 
 /** The day the system believes it is: always the same one, so tests do not fail on another day. Only a test database can do this. */
 export const clock = { today: '' };

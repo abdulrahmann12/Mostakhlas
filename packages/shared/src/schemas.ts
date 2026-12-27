@@ -42,3 +42,6 @@ export interface Role { id: number; version: number; key: string | null; nameAr:
 export interface User { id: number; version: number; name: string; email: string; roleId: number; locale: Locale; isActive: boolean; mustChangePassword: boolean; lastLoginAt: string | null; roleNameAr: string; roleNameEn: string }
 export interface Session { user: { id: number; name: string; email: string; locale: Locale; mustChangePassword: boolean }; role: { nameAr: string; nameEn: string }; permissions: Permission[]; /** Holds a custody of their own. */ hasCustody: boolean }
 export interface AuditEntry { id: number; at: string; userName: string | null; action: 'create' | 'update' | 'delete' | 'archive' | 'restore' | 'login' | 'reset_password' | 'change_password' | 'approve' | 'reject' | 'cancel' | 'withdraw' | 'dismiss' | 'close' | 'reopen'; entity: string; entityId: number | null; label: string | null; changes: Record<string, [unknown, unknown]> | null }
+
+/** An error in the browser, sent to the server's error file. */
+export const browserErrorSchema = z.object({ message: z.string().max(500), stack: z.string().max(4000), page: z.string().max(200) });

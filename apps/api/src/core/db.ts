@@ -2,10 +2,11 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { type SQL, sql } from 'drizzle-orm';
 import pg from 'pg';
 import { config } from './config.ts';
+import { logError } from './log.ts';
 
 export { sql };
 export const pool = new pg.Pool({ max: 10, connectionTimeoutMillis: 10_000, ssl: config.databaseSsl });
-pool.on('error', (error) => console.error('Database connection lost:', error.message));
+pool.on('error', (error) => logError('Database connection lost', error));
 
 const root = drizzle(pool);
 /** The pool or an open transaction. Functions that write take one, so several writes succeed or fail together. */

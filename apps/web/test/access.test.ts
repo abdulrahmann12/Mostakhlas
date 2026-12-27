@@ -41,3 +41,9 @@ test('an engineer sees no buttons they cannot use', async () => {
   const ui = await open(); await ui.signIn('eng@x.test'); await ui.goto('/work-items'); await ui.sees(/مباني/);
   assert.doesNotMatch(await ui.text('main'), /بند جديد|الأرشيف/); assert.equal((await ui.page.$$('.row-actions')).length, 0); assert.deepEqual(ui.problems, []);
 });
+test('a screen that breaks shows a way back, and the error reaches the server', async () => {
+  const ui = await open(); await ui.signIn('owner@x.test'); const sent: string[] = [];
+  await ui.page.setRequestInterception(true);
+  ui.page.on('request', (r) => { if (r.url().includes('/browser-errors')) sent.push(r.postData() ?? ''); void (r.url().includes('/api/clients') ? r.respond({ status: 200, contentType: 'application/json', body: '{"items":[null],"total":1}' }) : r.continue()); });
+  await ui.page.goto(ui.page.url() + 'clients'); await ui.sees(/حصل فيها عطل|stopped working/); await ui.sees(/افتح الصفحة تاني|Reload the page/); await ui.shot('broken'); assert.ok(sent.length >= 1 && /"page":"\/clients"/.test(sent[0]!));
+});

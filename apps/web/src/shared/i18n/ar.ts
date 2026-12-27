@@ -18,7 +18,7 @@ export const ar = {
     noMatches: 'مفيش نتائج للبحث ده', clearSearch: 'امسح البحث', emptyArchive: 'الأرشيف فاضي',
     unsaved: 'في تعديلات لسه متحفظتش. تقفل من غير حفظ؟', discard: 'اقفل من غير حفظ', keepEditing: 'كمّل تعديل',
     deleteTitle: (name: string) => `حذف «${name}»؟`, deleteNote: 'لو مستخدم في بيانات تانية هيتنقل للأرشيف بدل ما يتحذف، وتقدر ترجعه.',
-    never: 'لسه', notFound: 'الصفحة دي مش موجودة', goHome: 'ارجع للرئيسية', openMenu: 'افتح القائمة',
+    never: 'لسه', notFound: 'الصفحة دي مش موجودة', broken: 'الصفحة دي حصل فيها عطل. اتبعت لنا، وبياناتك المحفوظة زي ما هي.', reload: 'افتح الصفحة تاني', goHome: 'ارجع للرئيسية', openMenu: 'افتح القائمة',
   },
   groups: { main: '', money: 'الفلوس', books: 'الحسابات', records: 'السجلات', setup: 'الإعدادات', admin: 'الإدارة' },
   modules: { home: 'الرئيسية', ownProjects: 'مشاريعي', alerts: 'التنبيهات', reports: 'التقارير', statements: 'القوائم المالية', journal: 'دفتر القيود', periods: 'قفل الفترات', contracts: 'عقود المقاولين', transactions: 'الحركات', cashAccounts: 'الخزنة والعهد', ownCustody: 'عهدتي', openings: 'الأرصدة الافتتاحية', projects: 'المشاريع', clients: 'العملاء', parties: 'المقاولين والموردين', workItems: 'بنود الأعمال', categories: 'بنود المصاريف', users: 'المستخدمين', roles: 'الأدوار والصلاحيات', audit: 'سجل النشاط' },

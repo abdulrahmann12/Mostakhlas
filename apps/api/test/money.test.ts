@@ -199,6 +199,6 @@ test('photos: real images only, visible only to who may see the entry', async ()
 test('the database itself refuses to damage the books', async () => {
   const id = (await pool.query("SELECT id FROM transactions WHERE status = 'POSTED' LIMIT 1")).rows[0].id;
   await assert.rejects(pool.query('UPDATE transactions SET amount = 1 WHERE id = $1', [id]), /cannot be changed/); await assert.rejects(pool.query('DELETE FROM transactions WHERE id = $1', [id]), /never deleted/);
-  await assert.rejects(pool.query('UPDATE journal_lines SET debit = 1'), /append only/); await assert.rejects(pool.query("INSERT INTO journal_entries (date, kind, created_by) VALUES ('2025-12-31', 'OPENING', 1)"), /does not balance/);
+  await assert.rejects(pool.query('UPDATE journal_lines SET debit = 1'), /append only/); await assert.rejects(pool.query("INSERT INTO journal_entries (date, kind, created_by) SELECT '2025-12-31', 'OPENING', min(id) FROM users"), /does not balance/);
   await soundBooks();
 });

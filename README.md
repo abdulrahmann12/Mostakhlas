@@ -1,8 +1,10 @@
 # مستخلص (Mostakhlas)
 
-Finance and project costs for contracting companies. This repository holds two things: the **production system**, being built in `apps/` and `packages/` (see `PLAN.md`), and the **customer demo** below, which goes away when the system replaces it.
+Finance and project costs for contracting companies: money, projects, contractors, accounts and reports, in Arabic and English. React website, Node.js server, PostgreSQL.
 
-## Production system
+`PLAN.md` has the modules and milestones. `DECISIONS.md` has the business rules and what is still open.
+
+## Run it on your computer
 
 Needs Node 24 and Docker.
 
@@ -11,45 +13,71 @@ npm install
 cp .env.example .env
 docker compose up -d --wait        # local PostgreSQL on port 5544
 npm run migrate                    # creates or updates the tables
-npm run create-admin -- you@company.com Your Name   # prints a one-time password
-npm run api                        # terminal 1: API on port 4000, restarts on change
-npm run web                        # terminal 2: website on http://localhost:5173
+npm run create-admin -- you@company.com Your Name   # your own admin. Prints a one-time password
+npm start                          # http://localhost:4000
 ```
+
+Next time: `docker compose up -d --wait`, then `npm start`.
 
 | Command | What it does |
 |---|---|
-| `npm run typecheck` | checks types in the API, website and shared code |
-| `npm run test:api` | API tests. Each file creates and drops its own local database |
+| `npm run api` and `npm run web` | for development: the server and the website (http://localhost:5173), both follow your changes |
+| `npm run typecheck` | checks types in the server, website and shared code |
+| `npm run test:api` | server tests. Each file creates and drops its own local database |
 | `npm run test:web` | browser tests in Chrome. Run `npm run build:app` first |
-| `npm run build:app` then `npm run start:app` | the real thing: one Node process serves the API and the website |
+| `npm run release` | makes `release.zip`, the package to upload |
 
-**Production settings** are environment variables with the names in `.env.example`, plus `NODE_ENV=production`, `APP_ORIGIN` (the public https address), `TRUST_PROXY=1` behind a proxy, and `PGSSL=require` when the database is reached over the internet. The site must be on https: the sign-in cookie is refused otherwise.
+## Put it online
 
-**Adding a simple list** (like clients): a migration, a schema in `packages/shared/src/schemas.ts`, its permissions in `permissions.ts`, a few lines in `apps/api/src/features/<name>/`, and a page in `apps/web/src/features/records/`.
+These steps are for hosting with IIS and Node.js, where there is no command line on the server. The package is one server file, the website and `web.config`. It has no passwords in it.
 
----
-
-# Customer demo
-
-A clickable MVP of a finance and project cost system for contracting companies. React front end, Node.js (Express) API, sample data.
+**1. Database, from your computer.** Turn on remote access in the hosting panel. Put the settings in `.env.production` (never committed), with the **public** host name and `PGSSL=require`.
 
 ```
-npm install
-npm start          # builds and opens on http://localhost:3000
-npm run dev        # same, with live reload while editing
-npm run test:demo  # accounting rules and every add/edit/delete action
-npm run build:link # dist-link/index.html: one file that runs without the server, for sharing
+npm run live:check                 # reads only: is it reachable, and what is in it?
+npm run live:migrate               # creates or updates the tables, and the first admin (0008_first_admin.sql)
+npm run live:create-admin -- owner@company.com Owner Name
 ```
 
-After changing code, stop and run `npm start` again: the API only loads new code on start.
+Turn remote access off again when you are done.
 
-- `shared/core.js`: accounting rules, read only (posting, VAT, revenue, balances, alerts)
-- `shared/entities.js`: clients, projects, parties, items, categories, accounts and users described once. The API validates with it and the UI builds its forms from it, so a new field is added here
-- `shared/actions.js`: every change to the data, with permissions
-- `shared/seed.js`: sample data, all fictional
-- `server/`: API. Data is saved in `server/db.json`
-- `web/src/`: screens, one file per area
-- `test/ui.mjs`: browser walk-through in Chrome (`node test/ui.mjs <url> <screenshot folder> <books|build|manage|mobile|newyear>`). It resets the data, so run it against a copy: `DB_FILE=/tmp/x.json PORT=3456 node server/index.js`
-- If the saved data changes shape: raise `VERSION` in `shared/actions.js` and extend `migrate()`, so data people already saved still opens
-- `vercel.json`: Vercel hosts the version that runs without the server. Each visitor gets their own sample data, saved in their browser. The Node API saves to a file, which Vercel does not keep, so hosting the real system needs a database first
-- `DECISIONS.md`: assumptions and what the demo leaves out
+**2. Settings, in the hosting panel** under Scripting, Environment variables:
+
+| Name | Value |
+|---|---|
+| `PGHOST` | the **internal** database host name |
+| `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` | from the database page |
+| `PGSSL` | `require` |
+| `APP_ORIGIN` | the public address, like `https://example.com`, with no slash at the end |
+| `TRUST_PROXY` | `1` |
+
+**3. Upload.** `npm run release`, then upload what is inside `release.zip` to `wwwroot`, so `web.config` is directly in it.
+
+**4. HTTPS.** Turn on the certificate and "Force redirect to HTTPS". Sign-in does not work without https.
+
+**5. Check.** `/api/health` answers `{"ok":true}`. Sign in, add a client, edit it, delete it.
+
+**To update later:** make a backup, `npm run live:migrate`, `npm run release`, stop the site, upload, start it.
+
+### Backups
+
+Use the Backups page of the database in the hosting panel, and keep a copy somewhere else. To make sure a backup really works, restore it into an empty local database and look at it:
+
+```
+createdb -h localhost restored
+pg_restore --no-owner --no-acl -h localhost -d restored file.dump
+```
+
+Do not run `pg_dump` against a database behind a shared connection pool: it changes settings that the next user of the connection gets.
+
+### When something goes wrong
+
+Errors from the server and from people's browsers are written to `logs/errors.log` beside the server file, with the time, page and user number, and never the values people typed. Download it from the file manager or FTP. If the site does not start at all, the reason is in the same file.
+
+## Vercel
+
+`vercel.json` stops Vercel from building this code: the system needs a server and a database. The customer demo that is already there stays as it is.
+
+## Adding a simple list
+
+Like clients: a migration, a schema in `packages/shared/src/schemas.ts`, its permissions in `permissions.ts`, a few lines in `apps/api/src/features/<name>/`, and a page in `apps/web/src/features/records/`.

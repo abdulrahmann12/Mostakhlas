@@ -96,7 +96,7 @@ test('nothing changes in a closed quarter', async () => {
   await closed(acc.del(`/projects/${villa}/progress/${entry.id}`), 409); await closed(acc.put(`/projects/${villa}/progress/${entry.id}`, { date: '2026-04-01', percent: 10, version: entry.version }), 409); await closed(acc.del(`/projects/${villa}/boq/${boq.id}`), 409);
   await closed(owner.put('/openings', { kind: 'CASH', targetId: bank, amount: 1, was: 500_000_00 }), 409); await closed(acc.post('/accounting/journal', { date: '2026-01-01', description: 'x', requestKey: randomUUID(), lines: [{ accountId: await code('1500'), debit: 5 }, { accountId: await code('1100'), credit: 5 }] }), 422);
   const p = (await acc.get('/projects?q=فيلا')).body.items[0]; await refused(acc.put('/projects/' + villa, { ...p, supervisionFee: 1 }), 422, 'fee_locked');
-  await assert.rejects(pool.query("INSERT INTO journal_entries (date, kind, description, created_by) VALUES ('2026-03-31', 'MANUAL', 'x', 1)"), { code: 'MP001' });
+  await assert.rejects(pool.query("INSERT INTO journal_entries (date, kind, description, created_by) SELECT '2026-03-31', 'MANUAL', 'x', min(id) FROM users"), { code: 'MP001' });
 });
 test('a correction is dated today, and the closed quarter keeps its numbers', async () => {
   const before = await agree(q1), t = (await acc.get('/transactions?type=PROJECT_EXPENSE&from=2026-02-02&to=2026-02-02')).body.items[0]; await done(acc.post(`/transactions/${t.id}/cancel`));

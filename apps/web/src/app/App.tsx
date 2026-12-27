@@ -34,6 +34,7 @@ import { ApiError, onRefused } from '../shared/api.ts';
 import { I18nProvider, useI18n } from '../shared/i18n/index.tsx';
 import { SESSION_KEY, SessionProvider, useSession } from '../shared/session.tsx';
 import { Empty, LoadError, Skeleton, ToastProvider } from '../shared/ui/feedback.tsx';
+import { ErrorScreen } from './errors.tsx';
 import { Layout } from './Layout.tsx';
 
 const client = new QueryClient({
@@ -105,9 +106,9 @@ export function App() {
   return (
     <QueryClientProvider client={client}>
       <I18nProvider>
-        <SessionProvider loading={<Skeleton rows={3} />} failed={(error, retry) => <LoadError error={error} retry={retry} />}>
+        <ErrorScreen><SessionProvider loading={<Skeleton rows={3} />} failed={(error, retry) => <LoadError error={error} retry={retry} />}>
           <ToastProvider><BrowserRouter><Pages /></BrowserRouter></ToastProvider>
-        </SessionProvider>
+        </SessionProvider></ErrorScreen>
       </I18nProvider>
     </QueryClientProvider>
   );

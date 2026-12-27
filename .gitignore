@@ -10,3 +10,9 @@ claude-code-prompt.md
 data/
 !.env.example
 *.tsbuildinfo
+# the packaged site, its error files, and database backups: customer data
+release
+release.zip
+logs
+backups
+*.dump

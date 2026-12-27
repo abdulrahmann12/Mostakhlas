@@ -7,28 +7,22 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node server/index.js --dev",
-    "build": "vite build web",
-    "start": "vite build web && node server/index.js",
-    "build:link": "vite build web --mode link",
-    "test": "npm run typecheck && npm run test:demo && npm run test:api && npm run test:web",
+    "start": "npm run build:app && npm run start:app",
     "api": "node --env-file=.env --watch apps/api/src/main.ts",
-    "migrate": "node --env-file-if-exists=.env apps/api/src/commands/migrate.ts",
-    "create-admin": "node --env-file-if-exists=.env apps/api/src/commands/create-admin.ts",
-    "test:api": "node --env-file=.env --test --test-timeout=60000 apps/api/test/*.test.ts",
-    "typecheck": "tsc -p . && tsc -p apps/web",
-    "test:demo": "node --test test/*.test.js",
     "web": "vite apps/web",
     "build:app": "vite build apps/web",
     "start:app": "node --env-file-if-exists=.env apps/api/src/main.ts",
+    "migrate": "node --env-file-if-exists=.env apps/api/src/commands/migrate.ts",
+    "create-admin": "node --env-file-if-exists=.env apps/api/src/commands/create-admin.ts",
+    "check-database": "node --env-file-if-exists=.env apps/api/src/commands/check-database.ts",
+    "live:check": "node --env-file=.env.production apps/api/src/commands/check-database.ts",
+    "live:migrate": "node --env-file=.env.production apps/api/src/commands/migrate.ts",
+    "live:create-admin": "node --env-file=.env.production apps/api/src/commands/create-admin.ts",
+    "release": "node scripts/release.mjs",
+    "test": "npm run typecheck && npm run build:app && npm run test:api && npm run test:web",
+    "typecheck": "tsc -p . && tsc -p apps/web",
+    "test:api": "node --env-file=.env --test --test-timeout=60000 apps/api/test/*.test.ts",
     "test:web": "node --env-file=.env --test --test-timeout=90000 apps/web/test/*.test.ts"
-  },
-  "dependencies": {
-    "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
-    "express": "^5.3.0",
-    "lucide-react": "^1.96.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
@@ -38,9 +32,9 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "puppeteer-core": "^25.19.0",
+    "rolldown": "^1.6.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite": "^8.4.6"
   },
   "workspaces": [
     "apps/*",

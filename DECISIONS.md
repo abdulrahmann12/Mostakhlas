@@ -17,15 +17,6 @@
 14. **Closed projects are read only** until reopened, including cancelling. A project with drafts waiting cannot be closed.
 15. **Permissions:** only the owner manages users, custody accounts and opening balances. The accountant manages everything else. Custody holders edit or delete only their own drafts. Engineers edit only progress they entered.
 
-## Demo simplifications
-- Users are switched from a menu. There is no login, and the API trusts the chosen user and sends the full data set. Hiding profit from engineers is on screen only. The real system must enforce both on the server.
-- Data is one JSON file, not PostgreSQL. JavaScript, not TypeScript.
-- Revenue is calculated live for the chosen date instead of being posted at period close.
-- Alerts are calculated when a screen opens; there is no nightly run and thresholds are fixed. The "3 times the average" and bank transfer matching alerts are not included.
-
-## Not in the demo
-Login, manual journal entries, period and year close, cash flow statement, Excel/PDF export, printing, alert thresholds, legacy Excel import.
-
 # Production system
 
 - **Express, not NestJS.** The brief preferred NestJS. The same structure (a folder per feature, routes, service) needs much less code in Express, and one shared set of validation rules serves both the form and the API.
@@ -81,3 +72,12 @@ Login, manual journal entries, period and year close, cash flow statement, Excel
 - **Manual entries** are for what transactions do not cover: assets, depreciation, paying VAT, loans, capital, other income. They cannot touch clients, suppliers, project cost, project revenue or custody, so the project and client cards always agree with the books. They are cancelled by a reversal, never edited.
 - **To confirm with the customer:** the progress of a fixed project that started before 2026 includes work done before 2026, so its first closing posts that work as income of 2026. The closing page names these projects and asks for a check. If the customer wants only the work of 2026 to count, an opening amount for revenue earned before 2026 has to be built. It does not exist yet, and a client opening balance does not do it.
 - **To confirm with the customer:** writing off a client's or supplier's debt has no screen yet, because manual entries cannot use those accounts.
+
+## Going live
+
+- **The site is one packaged server file and the website**, because the hosting has no command line and one fixed Node version. Nothing is installed on the server.
+- **The database is updated from a computer**, on purpose and by hand, never by the site when it starts.
+- **The site refuses to start** without its database settings and an https address.
+- **Errors go to a file on the server**, not to an outside service. The file never holds the values of a failed query, because they can be customer data.
+- **The demo was removed from this branch.** The one on Vercel stays online, because `vercel.json` stops new builds there.
+- **The first admin comes from a migration**, only when there are no users. The file holds a hash of a random one-time password.

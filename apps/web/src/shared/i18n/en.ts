@@ -16,7 +16,7 @@ export const en: Dictionary = {
     noMatches: 'Nothing matches this search', clearSearch: 'Clear search', emptyArchive: 'The archive is empty',
     unsaved: 'You have changes that are not saved. Close anyway?', discard: 'Close without saving', keepEditing: 'Keep editing',
     deleteTitle: (name) => `Delete “${name}”?`, deleteNote: 'If it is used elsewhere it moves to the archive instead, and you can restore it.',
-    never: 'Never', notFound: 'This page does not exist', goHome: 'Go to home', openMenu: 'Open menu',
+    never: 'Never', notFound: 'This page does not exist', broken: 'This page stopped working. The error was recorded, and your saved data is safe.', reload: 'Reload the page', goHome: 'Go to home', openMenu: 'Open menu',
   },
   groups: { main: '', money: 'Money', books: 'Accounting', records: 'Records', setup: 'Setup', admin: 'Administration' },
   modules: { home: 'Home', ownProjects: 'My projects', alerts: 'Alerts', reports: 'Reports', statements: 'Financial statements', journal: 'Journal', periods: 'Closing periods', contracts: 'Contractor contracts', transactions: 'Transactions', cashAccounts: 'Cash and custody', ownCustody: 'My custody', openings: 'Opening balances', projects: 'Projects', clients: 'Clients', parties: 'Contractors and suppliers', workItems: 'Work items', categories: 'Expense categories', users: 'Users', roles: 'Roles and permissions', audit: 'Activity log' },
