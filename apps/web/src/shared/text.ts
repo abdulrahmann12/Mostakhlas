@@ -5,4 +5,4 @@ const two = (n: number) => String(n).padStart(2, '0');
 /** A date as the date fields and the API write it: 2026-03-09. */
 export const isoDate = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 /** Today in Egypt, whatever the clock of this device is set to. */
-export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format();
+export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());

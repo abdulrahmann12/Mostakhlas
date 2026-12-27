@@ -7,4 +7,4 @@ export const toPiasters = (value: SQL) => sql`((${value}) * 100)::float8`;
 /** Nothing after this date. null means no limit. */
 export const upTo = (column: SQL, until: string | null) => (until === null ? sql`true` : sql`${column} <= ${until}::date`);
 /** The date in Cairo, whatever the server's own time zone is. */
-export const TODAY = sql`(now() AT TIME ZONE 'Africa/Cairo')::date`;
+export const TODAY = sql`business_today()`;

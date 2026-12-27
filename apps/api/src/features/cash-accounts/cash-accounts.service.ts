@@ -21,18 +21,18 @@ export async function statement(id: number, query: z.output<typeof statementSche
   if (!(await one(db, sql`SELECT id FROM cash_accounts WHERE id = ${id}`))) throw notFound();
   // An edited entry and its reversal cancel out on the same day, so only the replacement is shown.
   const lines = sql`WITH lines AS (
-    SELECT l.id, e.date, e.kind, e.transaction_id, l.debit - l.credit AS change, sum(l.debit - l.credit) OVER (ORDER BY e.date, l.id) AS balance
+    SELECT l.id, e.date, e.kind, e.transaction_id, e.description, e.reverses_id, l.debit - l.credit AS change, sum(l.debit - l.credit) OVER (ORDER BY e.date, l.id) AS balance
     FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id JOIN cash_accounts c ON c.account_id = l.account_id
     WHERE c.id = ${id} AND NOT EXISTS (SELECT 1 FROM transactions r WHERE r.replaces_id = e.transaction_id))`;
   const inRange = sql`date BETWEEN ${query.from} AND ${query.to} AND kind <> 'OPENING'`;
   const [rows, sums] = await Promise.all([
-    many<Omit<StatementRow, 'transaction'> & { transactionId: number }>(db, sql`${lines} SELECT id AS key, date::text, kind = 'REVERSAL' AS reversal, ${toPiasters(sql`change`)} AS change, ${toPiasters(sql`balance`)} AS balance, transaction_id AS "transactionId"
+    many<Omit<StatementRow, 'transaction'> & { transactionId: number | null }>(db, sql`${lines} SELECT id AS key, date::text, (kind = 'REVERSAL' OR reverses_id IS NOT NULL) AS reversal, description, ${toPiasters(sql`change`)} AS change, ${toPiasters(sql`balance`)} AS balance, transaction_id AS "transactionId"
       FROM lines WHERE ${inRange} ORDER BY lines.date DESC, id DESC LIMIT ${query.pageSize} OFFSET ${(query.page - 1) * query.pageSize}`),
     one<{ total: number; opening: number; in: number; out: number }>(db, sql`${lines} SELECT (count(*) FILTER (WHERE ${inRange}))::int AS total,
       ${toPiasters(sql`coalesce(sum(change) FILTER (WHERE date < ${query.from} OR kind = 'OPENING'), 0)`)} AS opening,
       ${toPiasters(sql`coalesce(sum(change) FILTER (WHERE ${inRange} AND change > 0), 0)`)} AS in, ${toPiasters(sql`coalesce(-sum(change) FILTER (WHERE ${inRange} AND change < 0), 0)`)} AS out FROM lines`),
   ]);
-  const transactions = await transactionsByIds(db, rows.map((r) => r.transactionId));
+  const transactions = await transactionsByIds(db, rows.flatMap((r) => r.transactionId ?? []));
   const { total, opening, in: received, out } = sums!;
-  return { items: rows.map(({ transactionId, ...row }) => ({ ...row, transaction: transactions.get(transactionId)! })), total, opening, in: received, out, closing: opening + received - out };
+  return { items: rows.map(({ transactionId, ...row }) => ({ ...row, transaction: transactionId === null ? null : transactions.get(transactionId)! })), total, opening, in: received, out, closing: opening + received - out };
 }

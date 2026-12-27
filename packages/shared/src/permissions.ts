@@ -14,6 +14,12 @@ export const PERMISSION_MODULES = {
   alerts: ['view', 'edit'],
   /** "create" saves reports and shares them. The data in a report needs its own permission as well. */
   reports: ['view', 'create'],
+  /** Income statement, balance sheet, cash flow and trial balance. */
+  statements: ['view'],
+  /** "create" adds manual entries and accounts, "delete" cancels a manual entry. */
+  journal: ['view', 'create', 'delete'],
+  /** "approve" closes a quarter, "edit" opens it again. */
+  periods: ['view', 'approve', 'edit'],
   users: ['view', 'create', 'edit'],
   roles: ['view', 'create', 'edit', 'delete'],
   audit: ['view'],

@@ -1,0 +1,61 @@
+.stack { display: grid; gap: 20px; }
+.quiet { padding: 16px; font-size: 14.5px; }
+.entries.dim, .waiting { opacity: .55; }
+.entries > li { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.entries > li:last-child { border-bottom: 0; }
+.entries header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.entries table { margin-top: 6px; font-size: 14.5px; }
+.entries th { display: none; }
+.entries td { padding: 3px 0; border: 0; }
+.entries td.number { width: 130px; }
+.entries tr.to td:first-child { padding-inline-start: 26px; }
+.entries li:first-child th { display: table-cell; padding: 4px 0; border: 0; }
+.entry-lines .line { grid-template-columns: minmax(0, 1fr) 140px 140px 42px; }
+
+.accounts table { table-layout: fixed; }
+.accounts th:nth-child(2) { width: 160px; }
+.accounts .icons { display: flex; justify-content: flex-end; }
+
+.checklist { border-bottom: 1px solid var(--line); padding: 10px 16px; }
+.checklist li { display: flex; align-items: center; gap: 10px; min-height: 38px; }
+.checklist svg { width: 19px; height: 19px; flex: none; color: var(--accent); }
+.checklist .warn svg { color: #9a6200; }
+.checklist .stop svg, .checklist .stop span { color: var(--bad); }
+.warn-text { color: #7a4b00; }
+.caution { display: grid; gap: 8px; margin: 16px; padding: 16px; border-radius: 12px; background: #fff4e0; }
+.caution label { min-height: 42px; cursor: pointer; }
+
+.financial .table-scroll { overflow-x: auto; }
+.financial .note.above { border-top: 0; border-bottom: 1px solid var(--line); }
+.financial.card { max-width: 860px; }
+.financial .single td.number { width: 140px; }
+/* A cost is not bad news. Only a loss is red. */
+.financial .single .line .negative { color: inherit; }
+.financial .hidden-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.financial .head th { padding-top: 20px; font-size: 14px; font-weight: 600; color: var(--soft); text-align: start; }
+.financial .total td { font-weight: 600; border-bottom-color: var(--edge); }
+.financial td small { color: var(--soft); }
+
+@media (min-width: 721px) { .entry-lines .line:first-child > .icon { margin-top: 31px; } }
+@media (max-width: 720px) {
+  .entry-lines .line { grid-template-columns: 1fr 1fr; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .entries header { flex-direction: column; }
+  .card .entries table { display: table; width: 100%; }
+  .card .entries tbody { display: table-row-group; }
+  .card .entries tbody tr { display: table-row; }
+  .card .entries td { display: table-cell; color: var(--ink); }
+  .card .entries td::before { content: none !important; }
+  .entries td.number { width: 88px; padding-inline-start: 10px; text-align: right; }
+  .financial .single tbody tr { grid-template-columns: 1fr auto; }
+  .financial .single td.number { grid-column: 2; width: 110px; text-align: right; }
+  .financial .single td::before { content: none !important; }
+  .financial .single td { color: var(--ink); }
+  .financial .head { padding-bottom: 4px; }
+  .financial .head th { padding: 8px 0 0; border: 0; }
+}
+@media print {
+  .financial.card { border: 0; overflow: visible; max-width: none; }
+  .financial .toolbar { display: none; }
+  .financial .table-scroll { overflow: visible; }
+  .financial a { color: inherit; }
+}

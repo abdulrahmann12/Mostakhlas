@@ -73,10 +73,13 @@ function Movements({ list }: { list: ListState }) {
     </>
   );
 }
+type Row = Statement['items'][number] & { id: number };
 function AccountStatement({ id, list }: { id: string; list: ListState }) {
   const { t } = useI18n(), path = `/cash-accounts/${id}/statement` + queryString({ from: list.get('from'), to: list.get('to'), page: list.page, pageSize: PAGE_SIZE });
   const { data, error, refetch, isPlaceholderData } = useQuery({ queryKey: ['cash-accounts', path], queryFn: () => api.get<Statement>(path), placeholderData: keepPreviousData });
-  const columns = useTransactionColumns<Statement['items'][number] & { id: number }>((row) => ({ ...row.transaction, date: row.date, reversal: row.reversal }));
+  // A manual entry has no transaction behind it, only what the accountant wrote.
+  const base = useTransactionColumns<Row>((row) => ({ ...row.transaction!, date: row.date, reversal: row.reversal }));
+  const columns = base.map((c): Column<Row> => ({ ...c, cell: (row) => (row.transaction || c.key === 'date' ? c.cell(row) : c.key === 'title' && <>{row.reversal && `${t.tx.reversal}: `}{row.description}<span className="sub">{t.accounting.kinds.MANUAL}</span></>) }));
   if (!data) return error ? <LoadError error={error} retry={() => void refetch()} /> : <Skeleton />;
   return (
     <>

@@ -18,7 +18,7 @@ export function PermissionMatrix({ value, grantable, onChange }: { value: Permis
           const all = of(module), open = all.filter(grantable);
           return (
             <tr key={module}>
-              <th scope="row"><label><input type="checkbox" aria-label={t.roles.allOf(t.modules[module])} disabled={!onChange || !open.length} checked={all.every((p) => value.includes(p))} onChange={(e) => toggle(e.target.checked ? open : all, e.target.checked)} />{t.modules[module]}</label></th>
+              <th scope="row"><label><input type="checkbox" aria-label={t.roles.allOf(t.modules[module])} disabled={!onChange || !open.length} checked={all.every((p) => value.includes(p))} onChange={(e) => toggle(e.target.checked ? open : all, e.target.checked)} /><span>{t.modules[module]}{t.roles.hints[module] && <span className="sub">{t.roles.hints[module]}</span>}</span></label></th>
               {ACTIONS.map((action) => {
                 const permission = `${module}.${action}` as Permission;
                 return <td key={action} data-label={t.roles.actions[action]} className={all.includes(permission) ? undefined : 'blank'}>{all.includes(permission) && <input type="checkbox" aria-label={`${t.modules[module]}: ${t.roles.actions[action]}`} disabled={!onChange || !grantable(permission)} checked={value.includes(permission)} onChange={(e) => toggle(!e.target.checked && action === 'view' ? all : [permission], e.target.checked)} />}</td>;

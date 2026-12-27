@@ -25,4 +25,5 @@ export function pgError(error: unknown): { code: string; constraint?: string } |
     if (typeof e.code === 'string' && /^[0-9A-Z]{5}$/.test(e.code)) return { code: e.code, constraint: e.constraint };
   return null;
 }
-export const DUPLICATE = '23505', STILL_USED = '23503';
+/** PERIOD_CLOSED is our own: raised by the trigger that protects closed quarters. */
+export const DUPLICATE = '23505', STILL_USED = '23503', PERIOD_CLOSED = 'MP001';

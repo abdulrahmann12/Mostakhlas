@@ -1,6 +1,7 @@
 main:has(.report-page) { max-width: 1440px; }
 .reports-home { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
 .reports-home > section > h2 { margin-bottom: 14px; }
+.cards.statements { margin-bottom: 28px; }
 .reports-home > aside { display: grid; gap: 20px; }
 .reports-home .rows li > div { display: grid; }
 .quiet { padding: 16px; font-size: 14.5px; }

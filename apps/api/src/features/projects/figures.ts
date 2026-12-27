@@ -15,7 +15,7 @@ export async function projectFigures(condition: SQL, on: Db = db, until: string 
       SELECT l.project_id, sum(l.debit - l.credit) FILTER (WHERE a.code IN (${ACCOUNT.materials}, ${ACCOUNT.labour})) AS cost,
         sum(l.credit - l.debit) FILTER (WHERE a.code = ${ACCOUNT.clients} AND e.kind IN ('TRANSACTION', 'REVERSAL')) AS paid,
         sum(l.debit - l.credit) FILTER (WHERE a.code = ${ACCOUNT.clients} AND e.kind = 'OPENING') AS opening
-      FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id JOIN accounts a ON a.id = l.account_id WHERE l.project_id IN (SELECT id FROM chosen) AND ${upTo(sql`e.date`, until)} GROUP BY l.project_id)
+      FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id JOIN accounts a ON a.id = l.account_id WHERE l.project_id IN (SELECT id FROM chosen) AND e.kind <> 'CLOSING' AND ${upTo(sql`e.date`, until)} GROUP BY l.project_id)
     SELECT p.id, p.version, p.code, p.name, p.client_id AS "clientId", c.name AS "clientName", p.location, p.vat_enabled AS "vatEnabled", p.archived_at IS NOT NULL AS closed,
       p.contract_type AS "contractType", ${toPiasters(sql`p.supervision_fee`)} AS "supervisionFee", p.supervision_rate::float8 AS "supervisionRate",
       ${toPiasters(sql`(SELECT sum(b.amount) FROM boq_versions b WHERE b.project_id = p.id AND ${upTo(sql`b.date`, until)})`)} AS boq,

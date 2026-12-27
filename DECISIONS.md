@@ -70,4 +70,14 @@ Login, manual journal entries, period and year close, cash flow statement, Excel
 - **Too much data gives a clear message**, never a table that is silently cut.
 - **Excel is made in the browser**, with real numbers and dates. PDF is made with the browser's print window.
 - **Scheduled reports** are left out until there is an email service.
-- **Income statement, balance sheet, cash flow and trial balance** come with the accounting close, because they need posted revenue.
+- **Income statement, balance sheet, cash flow and trial balance** have fixed layouts and are not customised, because accountants expect them in one form.
+
+## Accounting close
+
+- **Quarters close in order**, only after they end, and only when no custody expense waits for approval. Closing posts the revenue of each project as the difference from what was posted before: fixed contracts by progress, percentage contracts by cost plus supervision. The fourth quarter also moves the profit of the year to retained earnings.
+- **A closed quarter is locked by the database itself**, for every kind of entry, not only by the screens. BOQ changes, progress and opening balances that would change its numbers are refused too. To correct an old transaction, cancel it (dated today) and enter it again.
+- **Only the owner reopens**, only the last closed quarter, and with a reason that is kept in the activity log. Closing it again posts only the difference.
+- **Statements never hide open revenue.** Revenue that is worked out but not posted yet is included and named above the numbers. Projects without a BOQ are named too, because their revenue is not known.
+- **Manual entries** are for what transactions do not cover: assets, depreciation, paying VAT, loans, capital, other income. They cannot touch clients, suppliers, project cost, project revenue or custody, so the project and client cards always agree with the books. They are cancelled by a reversal, never edited.
+- **To confirm with the customer:** the progress of a fixed project that started before 2026 includes work done before 2026, so its first closing posts that work as income of 2026. The closing page names these projects and asks for a check. If the customer wants only the work of 2026 to count, an opening amount for revenue earned before 2026 has to be built. It does not exist yet, and a client opening balance does not do it.
+- **To confirm with the customer:** writing off a client's or supplier's debt has no screen yet, because manual entries cannot use those accounts.

@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import test, { after } from 'node:test';
-import { inflateRawSync } from 'node:zlib';
+import test from 'node:test';
 import { addUser, pool } from '../../api/test/setup.ts';
 import { open } from './browser.ts';
+import { excel, numbers } from './excel.ts';
 import { add, api, client, custody, project, supplier, transaction } from './seed.ts';
 
 const shop = await add('/projects', { name: 'محل المعادي', clientId: client, contractType: 'PERCENTAGE', supervisionFee: 0, supervisionRate: 10, vatEnabled: false });
@@ -14,29 +11,8 @@ for (let i = 1; i <= 60; i++) await transaction('PROJECT_EXPENSE', 100_00 + i, {
 await transaction('SUPPLIER_INVOICE', 3_000_00, { projectId: project, workItemId: 3, partyId: supplier, description: 'رمل' });
 await transaction('ADMIN_EXPENSE', 900_00, { categoryId: 1, fromId: 1, description: 'إيجار المكتب' });
 await addUser('acc2@x.test', 'ACCOUNTANT');
-const downloads = fs.mkdtempSync(path.join(os.tmpdir(), 'reports-')); after(() => fs.rmSync(downloads, { recursive: true, force: true }));
-
-/** The files inside an .xlsx, which is a zip. */
-function unzip(data: Buffer): Record<string, string> {
-  const files: Record<string, string> = {};
-  let at = data.readUInt32LE(data.lastIndexOf(Buffer.from('PK\x05\x06', 'latin1')) + 16);
-  while (data.readUInt32LE(at) === 0x02014b50) {
-    const size = data.readUInt32LE(at + 20), name = data.readUInt16LE(at + 28), local = data.readUInt32LE(at + 42), start = local + 30 + data.readUInt16LE(local + 26) + data.readUInt16LE(local + 28), body = data.subarray(start, start + size);
-    files[data.toString('utf8', at + 46, at + 46 + name)] = (data.readUInt16LE(at + 10) ? inflateRawSync(body) : body).toString('utf8');
-    at += 46 + name + data.readUInt16LE(at + 30) + data.readUInt16LE(at + 32);
-  }
-  return files;
-}
 type Ui = Awaited<ReturnType<typeof open>>;
 const select = async (ui: Ui, label: string, value: string) => { await ui.page.select(`[aria-label="${label}"]`, value); await new Promise((r) => setTimeout(r, 300)); await ui.idle(); };
-async function excel(ui: Ui) {
-  const before = new Set(fs.readdirSync(downloads)), cdp = await ui.page.createCDPSession();
-  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads, browserContextId: ui.page.browserContext().id });
-  await ui.click('Excel');
-  for (let i = 0; i < 100; i++) { const file = fs.readdirSync(downloads).find((f) => !before.has(f) && f.endsWith('.xlsx')); if (file) return { file, files: unzip(fs.readFileSync(path.join(downloads, file))) }; await new Promise((r) => setTimeout(r, 50)); }
-  return assert.fail('no Excel file came');
-}
-const numbers = (sheet: string) => [...sheet.matchAll(/<c [^>]*?(?:t="n")?[^>]*?><v>(-?[\d.]+)<\/v>/g)].map((m) => Number(m[1]));
 
 test('a ready report is customised, saved, shared, found again and deleted', async () => {
   const ui = await open(); await ui.signIn('acc@x.test'); await ui.click('التقارير', 'nav'); await ui.sees(/ربح المشاريع/); await ui.sees(/لسه مفتحتش تقارير/); await ui.shot('reports-home', true);
@@ -84,7 +60,7 @@ test('Excel holds real numbers and dates, and the same total as the screen', asy
   const serial = (iso: string) => Date.parse(iso) / 86_400_000 + 25_569, first = (await pool.query("SELECT to_char(min(date), 'YYYY-MM-DD') d FROM transactions WHERE project_id = $1", [shop])).rows[0].d;
   assert.ok(numbers(sheet).includes(serial(first)), 'the first date is that day, not the day before');
   await pool.query('INSERT INTO progress_entries (project_id, date, percent, created_by) SELECT $1, \'2026-12-02\', 12.5, id FROM users LIMIT 1', [shop]).catch((e) => assert.fail(String(e))); await ui.goto('/reports/ready/profit'); await ui.sees(/12\.5%/, 'table'); const percent = (await excel(ui)).files; assert.ok(numbers(percent['xl/worksheets/sheet1.xml']!).includes(0.125)); assert.match(percent['xl/styles.xml']!, /numFmtId="10"/, '0.00%, a format built into Excel');
-  if (process.env.SHOTS) fs.copyFileSync(path.join(downloads, file), process.env.SHOTS + '/report.xlsx'); assert.deepEqual(ui.problems, []);
+  assert.deepEqual(ui.problems, []);
 });
 test('print shows every row, the period and the filters, without the controls', async () => {
   const ui = await open(); await ui.signIn('acc@x.test'); await ui.goto(`/cash?account=${custody}`); await ui.goto('/reports/ready/statement'); await ui.page.waitForSelector('.report table'); await ui.fits('statement'); await ui.shot('report-statement');

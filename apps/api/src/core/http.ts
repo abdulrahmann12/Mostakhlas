@@ -2,7 +2,7 @@ import { type Permission, fieldErrors, id as idSchema } from '@mostakhlas/shared
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import type { z } from 'zod';
 import { config } from './config.ts';
-import { DUPLICATE, pgError } from './db.ts';
+import { DUPLICATE, PERIOD_CLOSED, pgError } from './db.ts';
 import { AppError, forbidden, invalid, notFound } from './errors.ts';
 
 export interface Actor { id: number; name: string; isAdmin: boolean; permissions: Permission[]; mustChangePassword: boolean }
@@ -53,6 +53,7 @@ export function onError(error: unknown, _req: Request, res: Response, _next: Nex
   if (type === 'entity.too.large') return void send(new AppError(413, 'too_large'));
   if (type?.startsWith('entity.') || type === 'encoding.unsupported') return void send(new AppError(400, 'validation'));
   if (pgError(error)?.code === DUPLICATE) return void send(new AppError(409, 'conflict'));
+  if (pgError(error)?.code === PERIOD_CLOSED) return void send(new AppError(409, 'period_closed'));
   const status = (error as { status?: number }).status;
   if (status && status >= 400 && status < 500) return void send(new AppError(status, status === 404 ? 'not_found' : 'validation'));
   console.error(error);

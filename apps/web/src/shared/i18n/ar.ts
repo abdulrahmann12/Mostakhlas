@@ -1,3 +1,4 @@
+import { accountingAr } from './accounting.ts';
 import { reportsAr } from './reports.ts';
 
 const count = (n: number, one: string, two: string, few: string, many: string) => (n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${few}` : `${n} ${many}`);
@@ -19,10 +20,10 @@ export const ar = {
     deleteTitle: (name: string) => `حذف «${name}»؟`, deleteNote: 'لو مستخدم في بيانات تانية هيتنقل للأرشيف بدل ما يتحذف، وتقدر ترجعه.',
     never: 'لسه', notFound: 'الصفحة دي مش موجودة', goHome: 'ارجع للرئيسية', openMenu: 'افتح القائمة',
   },
-  groups: { main: '', money: 'الفلوس', records: 'السجلات', setup: 'الإعدادات', admin: 'الإدارة' },
-  modules: { home: 'الرئيسية', ownProjects: 'مشاريعي', alerts: 'التنبيهات', reports: 'التقارير', contracts: 'عقود المقاولين', transactions: 'الحركات', cashAccounts: 'الخزنة والعهد', ownCustody: 'عهدتي', openings: 'الأرصدة الافتتاحية', projects: 'المشاريع', clients: 'العملاء', parties: 'المقاولين والموردين', workItems: 'بنود الأعمال', categories: 'بنود المصاريف', users: 'المستخدمين', roles: 'الأدوار والصلاحيات', audit: 'سجل النشاط' },
+  groups: { main: '', money: 'الفلوس', books: 'الحسابات', records: 'السجلات', setup: 'الإعدادات', admin: 'الإدارة' },
+  modules: { home: 'الرئيسية', ownProjects: 'مشاريعي', alerts: 'التنبيهات', reports: 'التقارير', statements: 'القوائم المالية', journal: 'دفتر القيود', periods: 'قفل الفترات', contracts: 'عقود المقاولين', transactions: 'الحركات', cashAccounts: 'الخزنة والعهد', ownCustody: 'عهدتي', openings: 'الأرصدة الافتتاحية', projects: 'المشاريع', clients: 'العملاء', parties: 'المقاولين والموردين', workItems: 'بنود الأعمال', categories: 'بنود المصاريف', users: 'المستخدمين', roles: 'الأدوار والصلاحيات', audit: 'سجل النشاط' },
   about: {
-    transactions: 'كل جنيه دخل أو خرج، مرة واحدة', cashAccounts: 'مين معاه كام، والمصروفات المستنية اعتماد', openings: 'الأرصدة قبل 1 يناير 2026', projects: 'المواقع اللي شغالين فيها', ownProjects: 'سجّل نسبة الإنجاز كل ما الشغل يتقدم', contracts: 'المتفق عليه، والمستخلصات، والمستحق لكل مقاول', alerts: 'حاجات محتاجة مراجعة منك', reports: 'افتح تقرير جاهز، أو اعمل واحد على مقاسك',
+    transactions: 'كل جنيه دخل أو خرج، مرة واحدة', cashAccounts: 'مين معاه كام، والمصروفات المستنية اعتماد', openings: 'الأرصدة قبل 1 يناير 2026', projects: 'المواقع اللي شغالين فيها', ownProjects: 'سجّل نسبة الإنجاز كل ما الشغل يتقدم', contracts: 'المتفق عليه، والمستخلصات، والمستحق لكل مقاول', journal: 'كل قيد في الحسابات، وتحته حركته', periods: 'سجل الإيراد واقفل كل ربع سنة عشان أرقامه متتغيرش', alerts: 'حاجات محتاجة مراجعة منك', reports: 'افتح تقرير جاهز، أو اعمل واحد على مقاسك',
     clients: 'أصحاب المشاريع والعقود', parties: 'كل اللي بتتعامل معاهم في الشغل', workItems: 'التقسيمة اللي بتتحسب عليها تكلفة المشروع', categories: 'المصاريف اللي مش على مشروع',
     users: 'مين يقدر يدخل على النظام', roles: 'كل دور يشوف إيه ويعمل إيه', audit: 'مين عمل إيه وإمتى',
   },
@@ -35,7 +36,7 @@ export const ar = {
     amount: 'المبلغ', date: 'التاريخ', documentNo: 'رقم المستند', description: 'البيان', projectId: 'المشروع', workItemId: 'البند', costType: 'خامات أو مصنعيات', categoryId: 'نوع المصروف', partyId: 'الطرف', fromId: 'الصرف من', toId: 'إلى', custodyId: 'صاحب العهدة', holderUserId: 'صاحب العهدة',
     clientId: 'العميل', location: 'المكان', contractType: 'نوع العقد', supervisionFee: 'أتعاب الإشراف', supervisionRate: 'نسبة الإشراف %', vatEnabled: 'عليه ضريبة قيمة مضافة 14%', code: 'الكود', balance: 'الرصيد',
     kind: 'النوع', note: 'البيان', materials: 'خامات متوقعة', labour: 'مصنعيات متوقعة', reason: 'السبب', percent: 'نسبة الإنجاز %', engineers: 'المهندسين', lines: 'الأعمال', unit: 'الوحدة', qty: 'الكمية', rate: 'الفئة', payout: 'نسبة الصرف %', supervision: 'الإشراف',
-    duplicateDays: 'أيام البحث عن المكرر', custodyDays: 'أيام العهدة المفتوحة', budgetPercent: 'نسبة التنبيه من المتوقع %', progressGap: 'فرق المصروف عن الإنجاز %', unusualTimes: 'مبلغ أكبر من المعتاد بكام مرة',
+    revenue: 'الإيراد', yearProfit: 'ربح السنة', duplicateDays: 'أيام البحث عن المكرر', custodyDays: 'أيام العهدة المفتوحة', budgetPercent: 'نسبة التنبيه من المتوقع %', progressGap: 'فرق المصروف عن الإنجاز %', unusualTimes: 'مبلغ أكبر من المعتاد بكام مرة',
   },
   partyTypes: { CONTRACTOR: 'مقاول', SUPPLIER: 'مورد', EMPLOYEE: 'موظف' },
   locales: { ar: 'العربية', en: 'الإنجليزية' },
@@ -55,7 +56,7 @@ export const ar = {
     allAccounts: 'كل الحسابات', allProjects: 'كل المشاريع', allTypes: 'كل الأنواع', account: 'الحساب', search: 'بيان أو مستند أو مبلغ', empty: 'مفيش حركات بالاختيارات دي', none: 'لسه مفيش حركات. سجل أول حركة وهتظهر هنا.', total: 'الإجمالي',
     opening: 'رصيد أول المدة', in: 'إيداعات', out: 'مصروفات', closing: 'رصيد آخر المدة',
   },
-  period: { label: 'الفترة', all: 'كل الفترات', thisMonth: 'الشهر ده', lastMonth: 'الشهر اللي فات', thisQuarter: 'الربع ده', thisYear: 'السنة دي', custom: 'تواريخ محددة', from: 'من تاريخ', to: 'إلى تاريخ' },
+  period: { label: 'الفترة', all: 'كل الفترات', thisMonth: 'الشهر ده', lastMonth: 'الشهر اللي فات', thisQuarter: 'الربع ده', lastQuarter: 'الربع اللي فات', thisYear: 'السنة دي', lastYear: 'السنة اللي فاتت', custom: 'تواريخ محددة', from: 'من تاريخ', to: 'إلى تاريخ' },
   custody: {
     add: 'عهدة جديدة', edit: 'تعديل العهدة', issue: 'صرف عهدة', giveBack: 'رد عهدة', waiting: 'مستنية اعتماد', changed: 'في مصروف اتعدّل بعد ما فتحت الصفحة. راجع القايمة واعتمد تاني.', nothingWaiting: 'مفيش مصروفات مستنية اعتماد', approveSelected: (n: number) => `اعتماد المحدد (${n})`, select: 'تحديد', balances: 'الأرصدة', pending: 'تحت الاعتماد', last: 'آخر حركة', statement: 'كشف الحساب',
     withMe: 'معاك من العهدة', afterPending: (n: string) => `بعد خصم ${n} مستني اعتماد`, entries: 'حركاتي', noAccount: 'مفيش عهدة مربوطة بحسابك. كلم المسؤول يضيفها.', holderNote: 'الشخص لازم يكون له حساب على النظام', deleteNote: 'لو عليها حركات هتتقفل بدل ما تتحذف. لازم رصيدها يكون صفر.', closed: 'العهدة اتقفلت',
@@ -107,23 +108,25 @@ export const ar = {
   roles: {
     people: (n: number) => (n ? count(n, 'مستخدم واحد', 'مستخدمين', 'مستخدمين', 'مستخدم') : 'مفيش مستخدمين'), everything: 'كل الصلاحيات', system: 'أساسي', edit: 'تعديل الدور', module: 'القسم',
     adminNote: 'الدور ده عنده كل الصلاحيات دايماً، ومش بيتعدل.', cannotEdit: 'ينفع تعدل بس الأدوار اللي صلاحياتها مش أكتر من صلاحياتك.', allOf: (m: string) => `كل صلاحيات ${m}`, count: (n: number) => count(n, 'صلاحية واحدة', 'صلاحيتين', 'صلاحيات', 'صلاحية'),
+    hints: { periods: 'اعتماد = قفل الربع، تعديل = إعادة فتحه', journal: 'إضافة = قيد يدوي، حذف = إلغاؤه بقيد عكسي' } as Partial<Record<string, string>>,
     actions: { view: 'عرض', create: 'إضافة', edit: 'تعديل', delete: 'حذف', approve: 'اعتماد' },
   },
   activity: {
     system: 'النظام', from: 'من', to: 'إلى', empty: 'فاضي', yes: 'نعم', no: 'لا', details: 'التفاصيل', added: 'اتضاف', removed: 'اتشال', search: 'ابحث باسم الشخص أو السجل',
-    verbs: { create: 'ضاف', update: 'عدّل', delete: 'حذف', archive: 'نقل للأرشيف', restore: 'استرجع', login: 'دخل على النظام', reset_password: 'عمل كلمة سر جديدة لـ', change_password: 'غيّر كلمة السر', approve: 'اعتمد', reject: 'رفض', cancel: 'لغى', withdraw: 'حذف', dismiss: 'تجاهل' },
-    entities: { reports: 'التقرير', boq: 'مقايسة', budgets: 'المتوقع في', progress: 'إنجاز', contracts: 'عقد', statements: 'مستخلص', alerts: 'التنبيه', alertLimits: 'حدود التنبيهات', transactions: 'الحركة', projects: 'المشروع', cashAccounts: 'العهدة', openings: 'الرصيد الافتتاحي', clients: 'العميل', parties: 'السجل', workItems: 'بند الأعمال', categories: 'بند المصاريف', users: 'المستخدم', roles: 'الدور' },
+    verbs: { create: 'ضاف', update: 'عدّل', delete: 'حذف', archive: 'نقل للأرشيف', restore: 'استرجع', login: 'دخل على النظام', reset_password: 'عمل كلمة سر جديدة لـ', change_password: 'غيّر كلمة السر', approve: 'اعتمد', reject: 'رفض', cancel: 'لغى', withdraw: 'حذف', dismiss: 'تجاهل', close: 'قفل', reopen: 'فتح تاني' },
+    entities: { accounts: 'الحساب', journal: 'القيد', periods: 'الربع', reports: 'التقرير', boq: 'مقايسة', budgets: 'المتوقع في', progress: 'إنجاز', contracts: 'عقد', statements: 'مستخلص', alerts: 'التنبيه', alertLimits: 'حدود التنبيهات', transactions: 'الحركة', projects: 'المشروع', cashAccounts: 'العهدة', openings: 'الرصيد الافتتاحي', clients: 'العميل', parties: 'السجل', workItems: 'بند الأعمال', categories: 'بند المصاريف', users: 'المستخدم', roles: 'الدور' },
   },
+  accounting: accountingAr,
   report: reportsAr,
   fieldErrors: {
     required: 'الخانة دي مطلوبة', too_long: 'النص أطول من المسموح', invalid: 'القيمة دي مش صحيحة', invalid_email: 'اكتب بريد صحيح، زي name@company.com', invalid_phone: 'رقم التليفون مش صحيح', password_short: 'لازم 10 حروف على الأقل', password_mismatch: 'كلمتين السر مش زي بعض',
-    password_same: 'اختار كلمة سر غير القديمة', password_wrong: 'كلمة السر الحالية غلط', duplicate: 'موجود قبل كده', date_used: 'في تسجيل بنفس التاريخ. غيّر التاريخ أو عدّل التسجيل ده.', permission_unknown: 'صلاحية غير معروفة', parent_invalid: 'مينفعش يكون ده البند الرئيسي', date_range: 'التاريخ لازم يكون من 1 يناير 2026', amount_invalid: 'اكتب مبلغ صحيح', project_closed: 'المشروع ده مقفول', locked: 'مينفعش يتغير بعد ما اتسجل عليه شغل', date_future: 'التاريخ ده لسه مجاش', no_contract: 'المقاول ده مالوش عقد على البند ده. ضيف العقد الأول.', boq_exists: 'المقايسة الأصلية موجودة. اختار ملحق أو تعديل.', boq_first: 'سجل المقايسة الأصلية الأول', boq_negative: 'قيمة العقد كده هتبقى بالسالب', line_used: 'في سطر عليه كميات منفذة ومينفعش يتشال', number_needed: 'اختار رقم واحد على الأقل', period_order: 'تاريخ البداية بعد تاريخ النهاية', statement_empty: 'اكتب كمية جديدة أو غيّر نسبة الصرف في سطر واحد على الأقل',
+    password_same: 'اختار كلمة سر غير القديمة', password_wrong: 'كلمة السر الحالية غلط', duplicate: 'موجود قبل كده', date_used: 'في تسجيل بنفس التاريخ. غيّر التاريخ أو عدّل التسجيل ده.', permission_unknown: 'صلاحية غير معروفة', parent_invalid: 'مينفعش يكون ده البند الرئيسي', date_range: 'التاريخ لازم يكون من 1 يناير 2026', amount_invalid: 'اكتب مبلغ صحيح', project_closed: 'المشروع ده مقفول', locked: 'مينفعش يتغير بعد ما اتسجل عليه شغل', date_future: 'التاريخ ده لسه مجاش', no_contract: 'المقاول ده مالوش عقد على البند ده. ضيف العقد الأول.', boq_exists: 'المقايسة الأصلية موجودة. اختار ملحق أو تعديل.', boq_first: 'سجل المقايسة الأصلية الأول', boq_negative: 'قيمة العقد كده هتبقى بالسالب', line_used: 'في سطر عليه كميات منفذة ومينفعش يتشال', period_closed: 'التاريخ ده في فترة مقفولة', fee_locked: 'الأتعاب دخلت في إيراد اتقفل. سجل الفرق كتعديل في قيمة العقد.', one_side: 'اكتب مدين أو دائن', unbalanced: 'المدين لازم يساوي الدائن', number_needed: 'اختار رقم واحد على الأقل', period_order: 'تاريخ البداية بعد تاريخ النهاية', statement_empty: 'اكتب كمية جديدة أو غيّر نسبة الصرف في سطر واحد على الأقل',
   },
   errors: {
     validation: 'راجع الخانات اللي عليها ملاحظات', unauthenticated: 'سجل دخولك تاني عشان تكمل', bad_credentials: 'البريد أو كلمة السر غلط', locked_out: 'محاولات كتير غلط. استنى 15 دقيقة وجرب تاني.', forbidden: 'مالكش صلاحية تعمل ده', not_found: 'السجل ده مبقاش موجود',
     conflict: 'في سجل تاني بنفس البيانات', stale: 'حد تاني عدّل السجل ده بعد ما فتحته. اقفل وافتحه تاني.', password_change_required: 'غيّر كلمة السر الأول', role_in_use: 'في مستخدمين على الدور ده. انقلهم لدور تاني الأول.', role_system: 'الدور ده أساسي ومينفعش يتحذف أو يتغير',
     last_admin: 'لازم يفضل مستخدم واحد على الأقل بكل الصلاحيات', own_account: 'مينفعش تعمل ده على حسابك أنت', too_large: 'البيانات أكبر من المسموح', bad_origin: 'الطلب جاي من موقع غير معروف', internal: 'حصلت مشكلة عندنا. جرب تاني كمان شوية.', network: 'مفيش اتصال بالسيرفر. راجع الإنترنت وجرب تاني.',
-    balance_not_zero: 'الرصيد لازم يكون صفر الأول', drafts_waiting: 'في مصروفات مستنية اعتماد. راجعها الأول.', account_system: 'الحساب ده أساسي ومينفعش يتحذف', no_custody: 'مفيش عهدة مربوطة بحسابك', project_closed: 'المشروع ده مقفول. افتحه الأول.', already_saved: 'الحركة دي اتسجلت فعلاً بالبيانات الأولى، والتعديل اللي بعدها ماتسجلش. اقفل وعدّلها من القايمة.', boq_first: 'احذف الملاحق والتعديلات الأول', boq_negative: 'قيمة العقد كده هتبقى بالسالب', too_many_rows: 'البيانات كتير على تقرير واحد. قصّر الفترة، أو ضيف فلتر، أو اعمل تجميع.', report_outdated: 'التقرير ده محفوظ بأعمدة اتغيرت. اعمله من جديد.', contract_paid: 'العقد عليه دفعات ومينفعش يتحذف', photo_invalid: 'الصورة لازم تكون JPG أو PNG أو WebP، وبحد أقصى 6 صور',
+    balance_not_zero: 'الرصيد لازم يكون صفر الأول', drafts_waiting: 'في مصروفات مستنية اعتماد. راجعها الأول.', account_system: 'الحساب ده أساسي ومينفعش يتحذف', no_custody: 'مفيش عهدة مربوطة بحسابك', project_closed: 'المشروع ده مقفول. افتحه الأول.', already_saved: 'الحركة دي اتسجلت فعلاً بالبيانات الأولى، والتعديل اللي بعدها ماتسجلش. اقفل وعدّلها من القايمة.', boq_first: 'احذف الملاحق والتعديلات الأول', boq_negative: 'قيمة العقد كده هتبقى بالسالب', period_closed: 'الفترة دي مقفولة. لتصحيح حركة قديمة: الغيها (بتاريخ النهارده) وسجلها من جديد.', period_not_ended: 'الفترة لسه مخلصتش', old_projects: 'راجع المشاريع اللي بدأت قبل 2026 الأول', account_used: 'الحساب عليه قيود ومينفعش يتحذف', too_many_rows: 'البيانات كتير على تقرير واحد. قصّر الفترة، أو ضيف فلتر، أو اعمل تجميع.', report_outdated: 'التقرير ده محفوظ بأعمدة اتغيرت. اعمله من جديد.', contract_paid: 'العقد عليه دفعات ومينفعش يتحذف', photo_invalid: 'الصورة لازم تكون JPG أو PNG أو WebP، وبحد أقصى 6 صور',
   },
 };
 export type Dictionary = typeof ar;

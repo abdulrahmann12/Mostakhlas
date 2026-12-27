@@ -4,13 +4,19 @@ import { audit, diff } from '../../core/audit.ts';
 import { DUPLICATE, type Db, db, many, one, pgError, sql } from '../../core/db.ts';
 import { AppError, forbidden, invalid, notFound } from '../../core/errors.ts';
 import type { Actor } from '../../core/http.ts';
+import { closedUntil, inClosed } from '../../core/books.ts';
 import { toMoney, toPiasters } from '../../core/money.ts';
 import { lockOpenProject, notFuture, projectAccess } from './access.ts';
 import { idList } from './figures.ts';
 
 type Project = Awaited<ReturnType<typeof lockOpenProject>>;
 /** Every change below runs on an open, locked project, together with its line in the activity log. */
-const change = <T>(projectId: number, run: (tx: Db, project: Project) => Promise<T>) => db.transaction(async (tx) => run(tx, await lockOpenProject(tx, projectId)));
+const change = <T>(projectId: number, run: (tx: Db, project: Project, closed: string | null) => Promise<T>) => db.transaction(async (tx) => { const closed = await closedUntil(tx); return run(tx, await lockOpenProject(tx, projectId), closed); });
+/** Contract value and progress decide the revenue, so what falls in a closed quarter stays as it is. */
+function assertDatesOpen(closed: string | null, before: string | undefined, after?: string) {
+  if (inClosed(closed, before)) throw new AppError(409, 'period_closed');
+  if (inClosed(closed, after)) throw invalid({ date: 'period_closed' });
+}
 /** The record as it is now, and only if it is still what the person saw. */
 function current<T extends { version: number }>(row: T | null, version: number): T {
   if (!row) throw notFound();
@@ -25,9 +31,10 @@ export const boqOf = (projectId: number, on: Db = db) => many<BoqVersion>(on, sq
 type BoqInput = z.output<typeof boqSchema>;
 
 export function saveBoq(actor: Actor, projectId: number, input: BoqInput, id: number | null, version = 0): Promise<{ id: number }> {
-  return change(projectId, async (tx, project) => {
+  return change(projectId, async (tx, project, closed) => {
     if (project.contractType !== 'FIXED') throw invalid({ kind: 'invalid' });
     const all = await boqOf(projectId, tx), old = id === null ? null : current(all.find((b) => b.id === id) ?? null, version), others = all.filter((b) => b.id !== id);
+    assertDatesOpen(closed, old?.date, input.date);
     const original = others.some((b) => b.kind === 'ORIGINAL');
     if (input.kind === 'ORIGINAL' && original) throw invalid({ kind: 'boq_exists' });
     if (input.kind !== 'ORIGINAL' && !original) throw invalid({ kind: 'boq_first' });
@@ -40,9 +47,10 @@ export function saveBoq(actor: Actor, projectId: number, input: BoqInput, id: nu
   });
 }
 export function removeBoq(actor: Actor, projectId: number, id: number): Promise<void> {
-  return change(projectId, async (tx, project) => {
+  return change(projectId, async (tx, project, closed) => {
     const all = await boqOf(projectId, tx), old = all.find((b) => b.id === id);
     if (!old) throw notFound();
+    assertDatesOpen(closed, old.date);
     if (old.kind === 'ORIGINAL' && all.length > 1) throw new AppError(409, 'boq_first');
     if (all.reduce((sum, b) => sum + (b === old ? 0 : b.amount), 0) < 0) throw new AppError(409, 'boq_negative');
     await tx.execute(sql`DELETE FROM boq_versions WHERE id = ${id}`);
@@ -97,10 +105,11 @@ async function assertMayRecord(on: Db, actor: Actor, projectId: number, createdB
   if (!assigned || !actor.permissions.includes('ownProjects.create') || (createdBy !== null && createdBy !== actor.id)) throw forbidden();
 }
 export function saveProgress(actor: Actor, projectId: number, input: z.output<typeof progressSchema>, id: number | null, version = 0): Promise<void> {
-  return change(projectId, async (tx, project) => {
+  return change(projectId, async (tx, project, closed) => {
     const row = id === null ? null : await progressRow(tx, projectId, id);
     await assertMayRecord(tx, actor, projectId, row?.createdBy ?? null);
     const old = id === null ? null : current(row, version);
+    assertDatesOpen(closed, old?.date, input.date);
     await notFuture(tx, input.date);
     try {
       await tx.transaction((inner) => inner.execute(old
@@ -111,10 +120,11 @@ export function saveProgress(actor: Actor, projectId: number, input: z.output<ty
   });
 }
 export function removeProgress(actor: Actor, projectId: number, id: number): Promise<void> {
-  return change(projectId, async (tx, project) => {
+  return change(projectId, async (tx, project, closed) => {
     const old = await progressRow(tx, projectId, id);
     await assertMayRecord(tx, actor, projectId, old?.createdBy ?? null);
     if (!old) throw notFound();
+    assertDatesOpen(closed, old.date);
     await tx.execute(sql`DELETE FROM progress_entries WHERE id = ${id}`);
     await audit(tx, actor.id, 'delete', 'progress', projectId, project.name, { date: [old.date, null], percent: [old.percent, null] });
   });

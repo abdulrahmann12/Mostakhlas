@@ -1,7 +1,7 @@
 import { type CostType, type TransactionType, netOfVat } from '@mostakhlas/shared';
 
 /** Fixed accounts in the chart. Bank, cash, custody and expense categories have their own codes. */
-export const ACCOUNT = { clients: '1200', fixedAssets: '1500', suppliers: '2100', vat: '2200', capital: '3100', materials: '5100', labour: '5200', bankCharges: '6900' } as const;
+export const ACCOUNT = { clients: '1200', fixedAssets: '1500', suppliers: '2100', vat: '2200', capital: '3100', revenue: '4100', materials: '5100', labour: '5200', bankCharges: '6900' } as const;
 
 export interface Postable { type: TransactionType; amount: number; fromCode: string | null; toCode: string | null; categoryCode: string | null; costType: CostType | null; vatEnabled: boolean }
 export interface JournalLine { code: string; debit: number; credit: number }

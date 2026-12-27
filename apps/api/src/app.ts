@@ -6,6 +6,7 @@ import { config } from './core/config.ts';
 import { db, sql } from './core/db.ts';
 import { notFound } from './core/errors.ts';
 import { onError, sameOrigin } from './core/http.ts';
+import { accountingRoutes } from './features/accounting/accounting.routes.ts';
 import { activityRoutes } from './features/activity/activity.routes.ts';
 import { alertsRoutes } from './features/alerts/alerts.routes.ts';
 import { authRoutes } from './features/auth/auth.routes.ts';
@@ -56,6 +57,7 @@ api.use('/reports', reportsRoutes);
 api.use('/cash-accounts', cashAccountsRoutes);
 api.use('/transactions', transactionsRoutes);
 api.use('/openings', openingsRoutes);
+api.use('/accounting', accountingRoutes);
 api.use(() => { throw notFound(); });
 app.use('/api', api);
 

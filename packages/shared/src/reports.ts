@@ -40,7 +40,7 @@ export const DATASETS = define({
   },
   ledger: {
     permissions: ['cashAccounts.view', 'transactions.view'], time: 'period',
-    fields: { date, month: { kind: 'month' }, account: entity('accounts'), entry: choice(ENTRY_KINDS), type: choice(TRANSACTION_TYPES), description: text, documentNo: text, project, workItem, category: entity('categories'), party: entity('parties'), moneyIn: money, moneyOut: money, balance: { kind: 'money', total: false } },
+    fields: { date, month: { kind: 'month' }, account: entity('accounts'), entry: choice([...ENTRY_KINDS, 'MANUAL']), type: choice(TRANSACTION_TYPES), description: text, documentNo: text, project, workItem, category: entity('categories'), party: entity('parties'), moneyIn: money, moneyOut: money, balance: { kind: 'money', total: false } },
   },
   cash: {
     permissions: ['cashAccounts.view'], time: 'period', limit: 'closing',

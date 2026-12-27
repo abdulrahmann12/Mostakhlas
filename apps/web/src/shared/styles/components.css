@@ -131,7 +131,7 @@ th.number, td.number { text-align: right; }
 .chips button[aria-pressed=true] { background: var(--tint); border-color: var(--accent); color: var(--accent-deep); font-weight: 600; }
 .tabs.full { width: 100%; }
 .tabs.full button { flex: 1; }
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 18px; }
+.two { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 18px; }
 .toolbar > select, .toolbar > input { width: auto; min-height: 42px; max-width: 190px; }
 .effect { flex: 1 0 100%; display: grid; gap: 6px; padding: 13px 15px; border-radius: var(--control); background: var(--page); font-size: 14.5px; }
 .effect p { display: flex; justify-content: space-between; gap: 12px; }

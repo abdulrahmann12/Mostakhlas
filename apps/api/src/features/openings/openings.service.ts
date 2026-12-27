@@ -4,6 +4,7 @@ import { audit } from '../../core/audit.ts';
 import { type Db, db, many, one, sql } from '../../core/db.ts';
 import { AppError, invalid } from '../../core/errors.ts';
 import type { Actor } from '../../core/http.ts';
+import { closedUntil } from '../../core/books.ts';
 import { toPiasters } from '../../core/money.ts';
 import { writeLines } from '../transactions/journal.ts';
 import { ACCOUNT } from '../transactions/posting.ts';
@@ -28,6 +29,7 @@ export async function listOpenings(on: Db = db): Promise<Opening[]> {
 /** Posts only the difference from the current value, against capital. */
 export async function setOpening(actor: Actor, input: z.output<typeof openingSchema>): Promise<void> {
   await db.transaction(async (tx) => {
+    if (await closedUntil(tx)) throw new AppError(409, 'period_closed');
     await tx.execute(sql`SELECT pg_advisory_xact_lock(727275)`);
     const now = (await listOpenings(tx)).find((o) => o.kind === input.kind && o.targetId === input.targetId);
     if (!now) throw invalid({ targetId: 'invalid' });

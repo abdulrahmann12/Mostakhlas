@@ -6,7 +6,6 @@ interface Words {
   columns: string; numbers: string; number: string; addColumn: string; addNumber: string; up: string; down: string; remove: string; group: string; thenBy: string; noGroup: string; across: string; noAcross: string; filters: string; addFilter: string; anyValue: string; addValue: string; from: string; to: string; contains: string; sort: string; noSort: string; ascending: string; descending: string; chart: string; settings: string;
   total: string; blank: string; none: string; rows: (n: number) => string; showAll: (n: number) => string; others: (n: number) => string; between: (from: string, to: string) => string; since: (from: string) => string; until: (to: string) => string; now: string; made: (when: string) => string; atLeast: (n: string) => string; atMost: (n: string) => string;
   notes: Record<ReportNote, string>;
-  periods: Record<Exclude<PeriodPreset, 'all' | 'thisMonth' | 'lastMonth' | 'thisQuarter' | 'thisYear' | 'custom'>, string>;
   /** A position is read on one day: the end of the period. */
   positions: Record<PeriodPreset, string>; onDate: string;
   datasets: Record<DatasetKey, { name: string; about: string }>;
@@ -14,7 +13,7 @@ interface Words {
   fields: Record<ReportFieldKey, string>;
   /** Where the same field has another name in one data set. */
   special: Partial<Record<DatasetKey, Partial<Record<ReportFieldKey, string>>>>;
-  entries: Record<'POSTED' | 'REVERSAL' | 'OPENING', string>; states: Record<'OPEN' | 'CLOSED', string>; accounts: Record<'BANK' | 'MAIN_CASH' | 'SUB_CUSTODY', string>; yesNo: Record<'YES' | 'NO', string>;
+  entries: Record<'POSTED' | 'REVERSAL' | 'OPENING' | 'MANUAL', string>; states: Record<'OPEN' | 'CLOSED', string>; accounts: Record<'BANK' | 'MAIN_CASH' | 'SUB_CUSTODY', string>; yesNo: Record<'YES' | 'NO', string>;
 }
 const arabicCount = (n: number, one: string, two: string, few: string, many: string) => (n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${few}` : `${n} ${many}`);
 
@@ -24,7 +23,6 @@ export const reportsAr: Words = {
   columns: 'الأعمدة', numbers: 'الأرقام', number: 'الرقم', addColumn: 'ضيف عمود', addNumber: 'ضيف رقم', up: 'لفوق', down: 'لتحت', remove: 'شيل', group: 'تجميع حسب', thenBy: 'وبعدين حسب', noGroup: 'من غير تجميع', across: 'رقم واحد يتوزع على', noAcross: 'من غير توزيع', filters: 'الفلاتر', addFilter: 'ضيف فلتر', anyValue: 'الكل', addValue: 'اختار', from: 'من', to: 'إلى', contains: 'فيه كلمة', sort: 'الترتيب', noSort: 'الترتيب العادي', ascending: 'من الصغير للكبير', descending: 'من الكبير للصغير', chart: 'رسم بياني', settings: 'تخصيص التقرير',
   total: 'الإجمالي', blank: 'مفيش بيانات في الفترة دي بالفلاتر دي.', none: 'بدون', rows: (n) => arabicCount(n, 'سطر واحد', 'سطرين', 'سطور', 'سطر'), showAll: (n) => `اعرض كل الـ ${n} سطر`, others: (n) => arabicCount(n, 'واحد غيرهم', 'اتنين غيرهم', 'غيرهم', 'غيرهم'), between: (a, b) => `من ${a} إلى ${b}`, since: (a) => `من ${a}`, until: (b) => `لحد ${b}`, now: 'لحد النهاردة', made: (w) => `اتعمل ${w}`, atLeast: (n) => `من ${n}`, atMost: (n) => `لحد ${n}`,
   notes: { gaps: 'الخانات اللي فيها – مش معروفة لسه أو مش بتنطبق على المشروع، ومش داخلة في الإجمالي.', opening: 'في مشاريع عليها رصيد من قبل 2026. الرصيد ده مش داخل في المدفوع ولا في الربح.', budget: 'التكلفة المتوقعة هي الحالية، مش اللي كانت في التاريخ ده.' },
-  periods: { lastQuarter: 'الربع اللي فات', lastYear: 'السنة اللي فاتت' },
   positions: { all: 'لحد النهاردة', thisMonth: 'الشهر ده', lastMonth: 'آخر الشهر اللي فات', thisQuarter: 'الربع ده', lastQuarter: 'آخر الربع اللي فات', thisYear: 'السنة دي', lastYear: 'آخر السنة اللي فاتت', custom: 'تاريخ محدد' }, onDate: 'لحد تاريخ',
   datasets: {
     movements: { name: 'الحركات', about: 'كل قبض وصرف وفاتورة، حسب المشروع أو البند أو الشهر' }, ledger: { name: 'كشف حساب', about: 'الخزنة والبنك والعهد، سطر بسطر مع الرصيد' }, cash: { name: 'أرصدة الخزنة والعهد', about: 'رصيد أول المدة والداخل والخارج وآخر المدة' },
@@ -42,7 +40,7 @@ export const reportsAr: Words = {
     expectedMaterials: 'خامات متوقعة', materials: 'خامات', expectedLabour: 'مصنعيات متوقعة', labour: 'مصنعيات', left: 'الباقي', lastDate: 'آخر مستخلص', agreed: 'قيمة العقد', done: 'المستحق عن الأعمال', due: 'المستحق الآن', paidShare: 'المدفوع %', invoiced: 'فواتير',
   },
   special: { projects: { paid: 'دفع العميل بدون الضريبة', opening: 'رصيد من قبل 2026' }, contracts: { party: 'المقاول' }, suppliers: { party: 'المورد' } },
-  entries: { POSTED: 'حركة', REVERSAL: 'إلغاء', OPENING: 'رصيد أول المدة' }, states: { OPEN: 'شغال', CLOSED: 'مقفول' }, accounts: { BANK: 'بنك', MAIN_CASH: 'خزنة', SUB_CUSTODY: 'عهدة' }, yesNo: { YES: 'نعم', NO: 'لا' },
+  entries: { POSTED: 'حركة', REVERSAL: 'إلغاء', OPENING: 'رصيد أول المدة', MANUAL: 'قيد يدوي' }, states: { OPEN: 'شغال', CLOSED: 'مقفول' }, accounts: { BANK: 'بنك', MAIN_CASH: 'خزنة', SUB_CUSTODY: 'عهدة' }, yesNo: { YES: 'نعم', NO: 'لا' },
 };
 
 const count = (n: number, one: string, many: string) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
@@ -52,7 +50,6 @@ export const reportsEn: Words = {
   columns: 'Columns', numbers: 'Numbers', number: 'Number', addColumn: 'Add a column', addNumber: 'Add a number', up: 'Move up', down: 'Move down', remove: 'Remove', group: 'Group by', thenBy: 'Then by', noGroup: 'No grouping', across: 'Spread one number over', noAcross: 'Do not spread', filters: 'Filters', addFilter: 'Add a filter', anyValue: 'All', addValue: 'Choose', from: 'From', to: 'To', contains: 'Contains', sort: 'Sort', noSort: 'Usual order', ascending: 'Lowest first', descending: 'Highest first', chart: 'Chart', settings: 'Customise the report',
   total: 'Total', blank: 'Nothing in this period with these filters.', none: 'None', rows: (n) => count(n, 'row', 'rows'), showAll: (n) => `Show all ${n} rows`, others: (n) => count(n, 'other', 'others'), between: (a, b) => `${a} to ${b}`, since: (a) => `From ${a}`, until: (b) => `Until ${b}`, now: 'Until today', made: (w) => `Made ${w}`, atLeast: (n) => `from ${n}`, atMost: (n) => `up to ${n}`,
   notes: { gaps: 'Cells with – are not known yet, or do not apply to the project. They are not in the total.', opening: 'Some projects have a balance from before 2026. It is not part of what was paid or of the profit.', budget: 'Expected cost is the current one, not what it was on that date.' },
-  periods: { lastQuarter: 'Last quarter', lastYear: 'Last year' },
   positions: { all: 'Until today', thisMonth: 'This month', lastMonth: 'End of last month', thisQuarter: 'This quarter', lastQuarter: 'End of last quarter', thisYear: 'This year', lastYear: 'End of last year', custom: 'On a date' }, onDate: 'Until date',
   datasets: {
     movements: { name: 'Transactions', about: 'Every receipt, payment and invoice, by project, work item or month' }, ledger: { name: 'Account statement', about: 'Cash, bank and custody, line by line with the balance' }, cash: { name: 'Cash and custody balances', about: 'Opening balance, in, out and closing balance' },
@@ -70,5 +67,5 @@ export const reportsEn: Words = {
     expectedMaterials: 'Expected materials', materials: 'Materials', expectedLabour: 'Expected labour', labour: 'Labour', left: 'Left', lastDate: 'Last statement', agreed: 'Contract value', done: 'Value of work done', due: 'Due now', paidShare: 'Paid %', invoiced: 'Invoiced',
   },
   special: { projects: { paid: 'Client paid, without VAT', opening: 'Balance from before 2026' }, contracts: { party: 'Contractor' }, suppliers: { party: 'Supplier' } },
-  entries: { POSTED: 'Transaction', REVERSAL: 'Cancelled', OPENING: 'Opening balance' }, states: { OPEN: 'Open', CLOSED: 'Closed' }, accounts: { BANK: 'Bank', MAIN_CASH: 'Cash', SUB_CUSTODY: 'Custody' }, yesNo: { YES: 'Yes', NO: 'No' },
+  entries: { POSTED: 'Transaction', REVERSAL: 'Cancelled', OPENING: 'Opening balance', MANUAL: 'Manual entry' }, states: { OPEN: 'Open', CLOSED: 'Closed' }, accounts: { BANK: 'Bank', MAIN_CASH: 'Cash', SUB_CUSTODY: 'Custody' }, yesNo: { YES: 'Yes', NO: 'No' },
 };

@@ -49,6 +49,8 @@ projectsRoutes.use(resourceRouter({
     // These decide how old entries were posted, so they cannot change under them.
     const changed = (['contractType', 'supervisionRate', 'vatEnabled'] as const).find((key) => before && before[key] !== values[key]);
     if (changed && (await one(on, sql`SELECT id FROM transactions WHERE project_id = ${before!.id} AND status IN ('POSTED', 'CANCELLED') LIMIT 1`))) throw invalid({ [changed]: 'locked' });
+    // The fee has no date, so changing it would change revenue that is already in the accounts. An amendment does the same with a date.
+    if (before && before.supervisionFee !== values.supervisionFee && (await one(on, sql`SELECT 1 FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id WHERE l.project_id = ${before.id} AND e.kind = 'REVENUE' LIMIT 1`))) throw invalid({ supervisionFee: 'fee_locked' });
     if (changed === 'contractType' && (await one(on, sql`SELECT id FROM boq_versions WHERE project_id = ${before!.id} LIMIT 1`))) throw invalid({ contractType: 'locked' });
   },
   async guard(on, row) {

@@ -24,7 +24,7 @@ export function useReportText(dataset: DatasetKey) {
     const heading = ({ field, spread }: ResultColumn, across: string | null) => (!spread ? label(field) : 'total' in spread ? r.total : spread.value === null ? r.none : text(across!, spread.value));
     const range = ({ from, to }: Pick<ReportResult, 'from' | 'to'>) => (from && to ? r.between(date(from), date(to)) : from ? r.since(date(from)) : to ? r.until(date(to)) : asOf ? r.now : t.period.all);
     const presets = (asOf ? (['all', 'lastMonth', 'lastQuarter', 'lastYear', 'custom'] as PeriodPreset[]) : [...PERIODS]).map((value) => ({ value, label: preset(value) }));
-    function preset(p: PeriodPreset): string { return asOf ? r.positions[p] : p === 'lastQuarter' || p === 'lastYear' ? r.periods[p] : t.period[p]; }
+    function preset(p: PeriodPreset): string { return asOf ? r.positions[p] : t.period[p]; }
     const filter = (f: ReportFilter, options: ReportOptions | undefined): string => {
       const field = fields[f.field]!, show = (n: number) => (field.kind === 'percent' ? percent(n) : money(n));
       const value = (v: string | number) => { const entity = field.source && options?.[field.source as OptionSource]?.find((o) => o.id === v); return entity ? pick(entity.name, entity.nameEn ?? null) : field.source ? '…' : text(f.field, v); };

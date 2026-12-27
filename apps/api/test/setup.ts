@@ -18,6 +18,15 @@ const { pool, db, sql } = await import('../src/core/db.ts');
 const { app } = await import('../src/app.ts');
 const { hashPassword } = await import('../src/features/auth/passwords.ts');
 export { db, sql, pool, migrate };
+
+/** The day the system believes it is: always the same one, so tests do not fail on another day. Only a test database can do this. */
+export const clock = { today: '' };
+export async function setToday(date: string): Promise<void> {
+  clock.today = date;
+  await pool.query(`CREATE OR REPLACE FUNCTION business_today() RETURNS date LANGUAGE sql STABLE AS $$ SELECT '${date}'::date $$`);
+}
+await setToday('2026-12-27');
+
 const server: Server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
 export const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 after(async () => { pool.removeAllListeners('error').on('error', () => {}); server.closeAllConnections(); server.close(); await pool.end(); await main.query(`DROP DATABASE ${name} WITH (FORCE)`); await main.end(); });

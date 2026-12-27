@@ -89,7 +89,7 @@ export interface Transaction {
 }
 export interface TransactionDetail extends Transaction { history: AuditEntry[]; can: { edit: boolean; cancel: boolean; withdraw: boolean; approve: boolean } }
 export interface TransactionPage extends Page<Transaction> { sum: number }
-export interface StatementRow { key: number; date: string; reversal: boolean; change: number; balance: number; transaction: Transaction }
+export interface StatementRow { key: number; date: string; reversal: boolean; change: number; balance: number; /** null for a manual entry, which has only a description. */ transaction: Transaction | null; description: string | null }
 export interface Statement extends Page<StatementRow> { opening: number; in: number; out: number; closing: number }
 interface Choice { id: number; name: string }
 export interface TransactionOptions {

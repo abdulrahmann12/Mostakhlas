@@ -3,6 +3,7 @@ import { audit, diff } from '../../core/audit.ts';
 import { DUPLICATE, type Db, db, many, one, pgError, sql } from '../../core/db.ts';
 import { AppError, forbidden, invalid, notFound } from '../../core/errors.ts';
 import type { Actor } from '../../core/http.ts';
+import { closedUntil, inClosed } from '../../core/books.ts';
 import { TODAY, toMoney, toPiasters } from '../../core/money.ts';
 import { contractRows } from '../contracts/contracts.queries.ts';
 import { costItems } from '../projects/figures.ts';
@@ -34,6 +35,7 @@ async function resolve(on: Db, actor: Actor, office: boolean, input: Transaction
     row.fromId = own.id;
   }
   const errors: Parameters<typeof invalid>[0] = {};
+  if (row.date !== old?.date && inClosed(await closedUntil(on), row.date)) errors.date = 'period_closed';
   const active = async (table: string, id: number | null, field: string, was: number | null | undefined, condition = sql`true`) => {
     if (id === null) return;
     if (!(await one(on, sql`SELECT id FROM ${sql.identifier(table)} WHERE id = ${id} AND ${condition} AND (archived_at IS NULL OR id = ${was ?? null}::int) FOR SHARE`))) errors[field] = 'invalid';
@@ -139,6 +141,8 @@ export async function updateTransaction(actor: Actor, id: number, input: Transac
     const next = await resolve(tx, actor, isOffice(actor, 'edit'), input, old);
     const moneyChanged = MONEY_FIELDS.some((k) => old[k] !== next[k]);
     if (!moneyChanged && old.description === next.description && old.documentNo === next.documentNo) return { id };
+    // In a closed quarter only the wording can change. To correct it, cancel it (dated today) and enter it again.
+    if (moneyChanged && inClosed(await closedUntil(tx), old.date)) throw new AppError(409, 'period_closed');
     let current = id;
     if (old.status === 'DRAFT' || !moneyChanged) {
       await tx.execute(sql`UPDATE transactions SET type = ${next.type}, date = ${next.date}, amount = ${toMoney(next.amount)}, from_id = ${next.fromId}, to_id = ${next.toId}, project_id = ${next.projectId}, work_item_id = ${next.workItemId}, cost_type = ${next.costType},

@@ -37,7 +37,7 @@ async function movements(range: Range): Promise<SourceRow[]> {
 }
 
 /** Lines of the bank, cash and custody accounts. An edited entry and its reversal cancel out on the same day, so only the replacement is shown. */
-const LINES = sql`SELECT l.id, c.id AS account_id, e.date, e.kind, e.transaction_id, l.debit - l.credit AS change, sum(l.debit - l.credit) OVER (PARTITION BY c.id ORDER BY e.date, l.id) AS balance
+const LINES = sql`SELECT l.id, c.id AS account_id, e.date, CASE WHEN e.reverses_id IS NOT NULL THEN 'REVERSAL' ELSE e.kind END AS kind, e.transaction_id, e.description, l.debit - l.credit AS change, sum(l.debit - l.credit) OVER (PARTITION BY c.id ORDER BY e.date, l.id) AS balance
   FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id JOIN cash_accounts c ON c.account_id = l.account_id WHERE NOT EXISTS (SELECT 1 FROM transactions r WHERE r.replaces_id = e.transaction_id)`;
 const before = ({ from }: Range) => (from === null ? sql`x.kind = 'OPENING'` : sql`(x.kind = 'OPENING' OR x.date < ${from}::date)`);
 const during = (range: Range) => sql`x.kind <> 'OPENING' AND ${inside(sql`x.date`, range)}`;
@@ -46,10 +46,10 @@ const during = (range: Range) => sql`x.kind <> 'OPENING' AND ${inside(sql`x.date
 async function ledger(range: Range): Promise<SourceRow[]> {
   const [openings, lines] = await Promise.all([
     many<SourceRow>(db, sql`SELECT json_build_object('id', c.id, 'name', c.name) AS account, 'OPENING' AS entry, ${range.from}::text AS date, ${toPiasters(sql`sum(x.change)`)} AS balance FROM (${LINES}) x JOIN cash_accounts c ON c.id = x.account_id WHERE ${before(range)} GROUP BY c.id HAVING sum(x.change) <> 0`),
-    read<SourceRow>(sql`SELECT x.transaction_id AS open, json_build_object('id', c.id, 'name', c.name) AS account, x.date::text, to_char(x.date, 'YYYY-MM') AS month, CASE x.kind WHEN 'REVERSAL' THEN 'REVERSAL' ELSE 'POSTED' END AS entry, t.type, t.description, t.document_no AS "documentNo",
+    read<SourceRow>(sql`SELECT x.transaction_id AS open, json_build_object('id', c.id, 'name', c.name) AS account, x.date::text, to_char(x.date, 'YYYY-MM') AS month, CASE x.kind WHEN 'TRANSACTION' THEN 'POSTED' ELSE x.kind END AS entry, t.type, coalesce(t.description, x.description) AS description, t.document_no AS "documentNo",
         ${named(sql`p`)} AS project, ${named(sql`w`, true)} AS "workItem", ${named(sql`k`, true)} AS category, ${named(sql`y`)} AS party,
         ${toPiasters(sql`CASE WHEN x.change > 0 THEN x.change END`)} AS "moneyIn", ${toPiasters(sql`CASE WHEN x.change < 0 THEN -x.change END`)} AS "moneyOut", ${toPiasters(sql`x.balance`)} AS balance
-      FROM (${LINES}) x JOIN cash_accounts c ON c.id = x.account_id JOIN transactions t ON t.id = x.transaction_id ${DETAILS} WHERE ${during(range)} ORDER BY array_position('{BANK,MAIN_CASH,SUB_CUSTODY}', c.type), c.name, c.id, x.date, x.id`),
+      FROM (${LINES}) x JOIN cash_accounts c ON c.id = x.account_id LEFT JOIN transactions t ON t.id = x.transaction_id ${DETAILS} WHERE ${during(range)} ORDER BY array_position('{BANK,MAIN_CASH,SUB_CUSTODY}', c.type), c.name, c.id, x.date, x.id`),
   ]);
   const accounts = new Map<number, SourceRow[]>(), idOf = (r: SourceRow) => (r.account as { id: number }).id;
   for (const row of [...openings, ...lines]) accounts.get(idOf(row))?.push(row) ?? accounts.set(idOf(row), [row]);
