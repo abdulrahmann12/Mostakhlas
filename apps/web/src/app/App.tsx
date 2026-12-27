@@ -21,6 +21,8 @@ import { ProjectsPage } from '../features/projects/ProjectsPage.tsx';
 import { ClientPage, PartyPage } from '../features/records/cards.tsx';
 import { TransactionsPage } from '../features/transactions/TransactionsPage.tsx';
 import { TransactionDialogs } from '../features/transactions/TransactionDialogs.tsx';
+import { BlankReportPage, ReadyReportPage, SavedReportPage } from '../features/reports/ReportPage.tsx';
+import { NewReportPage, ReportsPage } from '../features/reports/ReportsPage.tsx';
 import { RolePage } from '../features/roles/RolePage.tsx';
 import { RolesPage } from '../features/roles/RolesPage.tsx';
 import { UsersPage } from '../features/users/UsersPage.tsx';
@@ -69,6 +71,11 @@ function Pages() {
         <Route path="contracts/:id" element={guard('contracts.view', <ContractPage />)} />
         <Route path="contracts/:id/statements/:statementId" element={guard('contracts.view', <StatementPage />)} />
         <Route path="alerts" element={guard('alerts.view', <AlertsPage />)} />
+        <Route path="reports" element={guard('reports.view', <ReportsPage />)} />
+        <Route path="reports/new" element={guard('reports.view', <NewReportPage />)} />
+        <Route path="reports/new/:dataset" element={guard('reports.view', <BlankReportPage />)} />
+        <Route path="reports/ready/:key" element={guard('reports.view', <ReadyReportPage />)} />
+        <Route path="reports/saved/:id" element={guard('reports.view', <SavedReportPage />)} />
         <Route path="openings" element={guard('openings.view', <OpeningsPage />)} />
         <Route path="clients" element={guard('clients.view', <ClientsPage />)} />
         <Route path="clients/:id" element={guard('projects.view', <ClientPage />)} />

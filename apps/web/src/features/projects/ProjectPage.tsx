@@ -1,6 +1,6 @@
 import type { BudgetChange, CostItem, ProgressEntry, ProjectCard, ProjectFigures } from '@mostakhlas/shared';
 import { useQuery } from '@tanstack/react-query';
-import { FileSignature, Info, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { FileSignature, FileSpreadsheet, Info, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../../shared/api.ts';
@@ -15,6 +15,7 @@ import { DataTable, PageHead, Tabs, useListState } from '../../shared/ui/page.ts
 import { useSaved } from '../../shared/useSaved.ts';
 import { ContractForm } from '../contracts/ContractForm.tsx';
 import { ContractTable } from '../contracts/ContractTable.tsx';
+import { readyLink } from '../reports/links.ts';
 import { useTransactionDialogs } from '../transactions/TransactionDialogs.tsx';
 import { BoqForm, BudgetForm, EngineersForm, ProgressForm } from './forms.tsx';
 import { ProjectForm } from './ProjectsPage.tsx';
@@ -94,7 +95,7 @@ function Costs({ card, show, done }: PartProps) {
   const pair = (value: number, expected: number, item: number, kind: string) => <>{cost(value, item, kind)}{expected > 0 && <span className="sub">{p.of(money(expected))}</span>}</>;
   return (
     <section className="card">
-      <div className="bar"><h2>{p.tabs.costs}</h2>{card.can.edit && <button onClick={() => edit(null)}><Plus />{p.setBudget}</button>}</div>
+      <div className="bar"><h2>{p.tabs.costs}</h2><div className="row">{card.office && can('reports.view') && rows.length > 0 && <Link className="button" to={readyLink('budget', [{ field: 'project', values: [card.id] }])}><FileSpreadsheet />{t.report.report}</Link>}{card.can.edit && <button onClick={() => edit(null)}><Plus />{p.setBudget}</button>}</div></div>
       {!rows.length ? <Empty text={p.noItems} /> : (
         <>
           <DataTable rows={rows} over={(r) => r.expected > 0 && r.actual > r.expected} columns={[

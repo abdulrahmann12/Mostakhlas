@@ -1,6 +1,7 @@
 import { type CashAccount, type CostType, type Page, type Project, type Statement, TRANSACTION_TYPES, type Transaction, type TransactionPage } from '@mostakhlas/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowLeftRight, Plus, X } from 'lucide-react';
+import { ArrowLeftRight, FileSpreadsheet, Plus, X } from 'lucide-react';
+import { Link } from 'react-router';
 import { api, queryString } from '../../shared/api.ts';
 import { useI18n } from '../../shared/i18n/index.tsx';
 import { useSession } from '../../shared/session.tsx';
@@ -8,6 +9,7 @@ import { Empty, LoadError, Skeleton } from '../../shared/ui/feedback.tsx';
 import { Money } from '../../shared/ui/Money.tsx';
 import { type Column, DataTable, type ListState, PageHead, Pager, SearchBox, useListState } from '../../shared/ui/page.tsx';
 import { PeriodPicker } from '../../shared/ui/PeriodPicker.tsx';
+import { readyLink } from '../reports/links.ts';
 import { useTransactionDialogs } from './TransactionDialogs.tsx';
 import { useTransactionText } from './labels.ts';
 
@@ -25,6 +27,7 @@ export function TransactionsPage() {
           {accounts.length > 0 && <select aria-label={t.tx.account} value={account} onChange={(e) => list.set({ account: e.target.value, q: '', type: '', project: '' })}><option value="">{t.tx.allAccounts}</option>{accounts.filter((a) => !a.archivedAt || String(a.id) === account).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>}
           <PeriodPicker list={list} />
           {!account && <Filters list={list} />}
+          {account && can('reports.view') && <Link className="button" to={readyLink('statement', [{ field: 'account', values: [Number(account)] }], { preset: list.get('from') || list.get('to') ? 'custom' : 'all', from: list.get('from') || null, to: list.get('to') || null })}><FileSpreadsheet />{t.report.report}</Link>}
         </div>
         {account ? <AccountStatement key={account} id={account} list={list} /> : <Movements list={list} />}
       </section>

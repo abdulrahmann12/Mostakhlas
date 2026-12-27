@@ -12,6 +12,8 @@ export const PERMISSION_MODULES = {
   contracts: ['view', 'create', 'edit', 'delete'],
   /** "edit" dismisses alerts and changes the limits. */
   alerts: ['view', 'edit'],
+  /** "create" saves reports and shares them. The data in a report needs its own permission as well. */
+  reports: ['view', 'create'],
   users: ['view', 'create', 'edit'],
   roles: ['view', 'create', 'edit', 'delete'],
   audit: ['view'],

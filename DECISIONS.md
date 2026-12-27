@@ -59,3 +59,15 @@ Login, manual journal entries, period and year close, cash flow statement, Excel
 - **Every change to expected cost is kept** with the numbers before and after, who changed it, and the reason if one was given.
 - **Alerts are worked out when they are opened**, so there is no nightly job and an alert goes away when its cause does. A dismissed alert needs a reason, and comes back if the problem gets worse. The brief's bank-to-cash matching alert is not needed: a transfer is one entry with both sides.
 - **Open question: projects that started before 2026.** The client's opening balance is shown on its own line and is not part of "client paid" or profit. But progress and contract value cover the whole project, while payments and cost start in 2026. So on fixed contracts "profit so far" and "left on the contract" are too high for these projects. On percentage contracts the opening balance is also left out of the client's balance and of the "client money finished" alert. Both wait for the customer to say how to treat the earlier work.
+
+## Reports
+- **Every report is the same thing underneath:** data, columns, grouping, filters, sort and period. The ready-made ones are built the same way, so all of them can be changed and saved as your own.
+- **A report shows only what the person may see.** Sharing a report shares its settings, not its numbers: each person runs it with their own permissions. Only the person who made it can change or delete it.
+- **Numbers come from the journal**, so a report agrees with the project cards and the account balances.
+- **A cancelled entry** is left out when it was made and cancelled in the same period. Otherwise it counts in its own month and comes back as a minus in the month it was cancelled, so an old month never changes.
+- **Contractors, suppliers and expected cost are read on a date**, the end of the period. Expected cost is always the current one, and the report says so.
+- **A cell with "–" is not known or does not apply.** It is not counted as zero, and percentages are never added up.
+- **Too much data gives a clear message**, never a table that is silently cut.
+- **Excel is made in the browser**, with real numbers and dates. PDF is made with the browser's print window.
+- **Scheduled reports** are left out until there is an email service.
+- **Income statement, balance sheet, cash flow and trial balance** come with the accounting close, because they need posted revenue.

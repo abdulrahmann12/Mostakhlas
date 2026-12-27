@@ -1,5 +1,5 @@
 import type { Permission } from '@mostakhlas/shared';
-import { ArrowLeftRight, Bell, BriefcaseBusiness, Building2, FileSignature, Flag, HardHat, History, House, Layers, type LucideIcon, ReceiptText, ShieldCheck, Users, Wallet, WalletMinimal } from 'lucide-react';
+import { ArrowLeftRight, Bell, BriefcaseBusiness, ChartNoAxesColumn, Building2, FileSignature, Flag, HardHat, History, House, Layers, type LucideIcon, ReceiptText, ShieldCheck, Users, Wallet, WalletMinimal } from 'lucide-react';
 import type { Dictionary } from '../shared/i18n/ar.ts';
 
 export interface AppModule { key: keyof Dictionary['modules']; group: keyof Dictionary['groups']; path: string; icon: LucideIcon; permission?: Permission }
@@ -9,6 +9,7 @@ export const MODULES: AppModule[] = [
   { key: 'home', group: 'main', path: '/', icon: House },
   { key: 'ownProjects', group: 'main', path: '/my-projects', icon: Building2, permission: 'ownProjects.view' },
   { key: 'alerts', group: 'main', path: '/alerts', icon: Bell, permission: 'alerts.view' },
+  { key: 'reports', group: 'main', path: '/reports', icon: ChartNoAxesColumn, permission: 'reports.view' },
   { key: 'transactions', group: 'money', path: '/transactions', icon: ArrowLeftRight, permission: 'transactions.view' },
   { key: 'cashAccounts', group: 'money', path: '/custody', icon: Wallet, permission: 'cashAccounts.view' },
   { key: 'ownCustody', group: 'money', path: '/my-custody', icon: WalletMinimal, permission: 'ownCustody.view' },
