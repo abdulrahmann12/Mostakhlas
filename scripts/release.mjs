@@ -2,18 +2,13 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { rolldown } from 'rolldown';
-import { build } from 'vite';
+import { buildWebsite, bundleServer } from './bundle.mjs';
 
 const root = path.resolve(import.meta.dirname, '..'), out = path.resolve(process.argv[2] ?? path.join(root, 'release'));
 if (fs.existsSync(out) && fs.readdirSync(out).length && !fs.existsSync(path.join(out, 'server.mjs'))) throw new Error(out + ' has other files in it');
 fs.rmSync(out, { recursive: true, force: true });
-await build({ root: path.join(root, 'apps/web'), logLevel: 'warn', build: { outDir: path.join(out, 'website'), emptyOutDir: true } });
-const server = await rolldown({
-  input: path.join(root, 'apps/api/src/main.ts'), platform: 'node', external: ['pg-native'],
-  transform: { define: { 'process.env.WEBSITE_FOLDER': JSON.stringify('./website') } },
-});
-await server.write({ file: path.join(out, 'server.mjs'), format: 'esm', codeSplitting: false });
+await buildWebsite(path.join(out, 'website'));
+await bundleServer('main.ts', path.join(out, 'server.mjs'), { WEBSITE_FOLDER: './website' });
 fs.copyFileSync(path.join(import.meta.dirname, 'web.config'), path.join(out, 'web.config'));
 
 const files = fs.readdirSync(out, { recursive: true }).map(String), secret = files.find((f) => path.basename(f).startsWith('.env'));

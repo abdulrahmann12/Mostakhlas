@@ -6,7 +6,8 @@ import { actorOf, idParam, needAny } from '../../core/http.ts';
 import { transactionDetail } from './transactions.service.ts';
 
 const MAX_PHOTOS = 6;
-export const readPhoto: RequestHandler = express.raw({ type: 'image/*', limit: '5mb' });
+/** Vercel accepts up to 4.5 MB. The form makes photos much smaller than this. */
+export const readPhoto: RequestHandler = express.raw({ type: 'image/*', limit: '4mb' });
 
 /** Reads the first bytes, because the browser's own description of a file cannot be trusted. */
 function imageType(data: Buffer): string | null {

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "scripts": {
     "start": "npm run build:app && npm run start:app",
@@ -18,6 +18,8 @@
     "live:check": "node --env-file=.env.production apps/api/src/commands/check-database.ts",
     "live:migrate": "node --env-file=.env.production apps/api/src/commands/migrate.ts",
     "live:create-admin": "node --env-file=.env.production apps/api/src/commands/create-admin.ts",
+    "errors": "node --env-file-if-exists=.env apps/api/src/commands/errors.ts",
+    "live:errors": "node --env-file=.env.production apps/api/src/commands/errors.ts",
     "release": "node scripts/release.mjs",
     "test": "npm run typecheck && npm run build:app && npm run test:api && npm run test:web",
     "typecheck": "tsc -p . && tsc -p apps/web",

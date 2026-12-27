@@ -75,9 +75,8 @@
 
 ## Going live
 
-- **The site is one packaged server file and the website**, because the hosting has no command line and one fixed Node version. Nothing is installed on the server.
-- **The database is updated from a computer**, on purpose and by hand, never by the site when it starts.
-- **The site refuses to start** without its database settings and an https address.
-- **Errors go to a file on the server**, not to an outside service. The file never holds the values of a failed query, because they can be customer data.
-- **The demo was removed from this branch.** The one on Vercel stays online, because `vercel.json` stops new builds there.
+- **The site runs on Vercel**, next to the database in Frankfurt. The same code can also be packaged for Windows hosting, where the database would not have to be open to the internet.
+- **The database is updated from a computer**, on purpose and by hand. The build checks it first and stops when the tables are older than the code.
+- **Errors are kept in the database**, the newest 1000, not at an outside service. They never hold the values of a failed query, because those can be customer data.
+- **The demo was removed from this branch.** Its last version is commit `fc5438e`.
 - **The first admin comes from a migration**, only when there are no users. The file holds a hash of a random one-time password.

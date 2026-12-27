@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import { config } from './config.ts';
 import { DUPLICATE, PERIOD_CLOSED, pgError } from './db.ts';
 import { AppError, forbidden, invalid, notFound } from './errors.ts';
-import { logError } from './log.ts';
+import { recordError } from './error-log.ts';
 
 export interface Actor { id: number; name: string; isAdmin: boolean; permissions: Permission[]; mustChangePassword: boolean }
 declare global {
@@ -47,7 +47,7 @@ export const sameOrigin: RequestHandler = (req, _res, next) => {
   next();
 };
 
-export function onError(error: unknown, req: Request, res: Response, _next: NextFunction): void {
+export async function onError(error: unknown, req: Request, res: Response, _next: NextFunction): Promise<void> {
   const send = (e: AppError) => res.status(e.status).json({ code: e.code, fields: e.fields });
   if (error instanceof AppError) return void send(error);
   const type = (error as { type?: string }).type;
@@ -57,6 +57,6 @@ export function onError(error: unknown, req: Request, res: Response, _next: Next
   if (pgError(error)?.code === PERIOD_CLOSED) return void send(new AppError(409, 'period_closed'));
   const status = (error as { status?: number }).status;
   if (status && status >= 400 && status < 500) return void send(new AppError(status, status === 404 ? 'not_found' : 'validation'));
-  logError(`${req.method} ${req.originalUrl.split('?')[0]} user ${req.actor?.id ?? 'none'}`, error);
+  await recordError(`${req.method} ${req.originalUrl.split('?')[0]} user ${req.actor?.id ?? 'none'}`, error);
   send(new AppError(500, 'internal'));
 }

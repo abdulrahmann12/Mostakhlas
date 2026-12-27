@@ -27,7 +27,18 @@ Next time: `docker compose up -d --wait`, then `npm start`.
 | `npm run test:web` | browser tests in Chrome. Run `npm run build:app` first |
 | `npm run release` | makes `release.zip`, the package to upload |
 
-## Put it online
+## Put it online with Vercel
+
+Vercel builds and publishes every push to `main` (`vercel.json`, `scripts/vercel.mjs`). The website is served by Vercel, and the server runs as one function in Frankfurt.
+
+1. **Database:** turn on remote access in the database panel, and leave it on. Vercel comes in over the internet, always encrypted. Then, from your computer: `npm run live:migrate`.
+2. **Settings in Vercel**, under Settings, Environment Variables, for **Production** only: `PGHOST` (the **public** host name), `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`. Mark the password as sensitive.
+3. **Push to `main`.** The build stops, and the site that is online stays, when a setting is missing, the database cannot be reached, or `live:migrate` was forgotten.
+4. **Check:** `/api/health` answers `{"ok":true}`. Sign in, add a client, edit it, delete it.
+
+Vercel only builds commits whose author email belongs to the GitHub account.
+
+## Or put it on Windows hosting
 
 These steps are for hosting with IIS and Node.js, where there is no command line on the server. The package is one server file, the website and `web.config`. It has no passwords in it.
 
@@ -72,11 +83,7 @@ Do not run `pg_dump` against a database behind a shared connection pool: it chan
 
 ### When something goes wrong
 
-Errors from the server and from people's browsers are written to `logs/errors.log` beside the server file, with the time, page and user number, and never the values people typed. Download it from the file manager or FTP. If the site does not start at all, the reason is in the same file.
-
-## Vercel
-
-`vercel.json` stops Vercel from building this code: the system needs a server and a database. The customer demo that is already there stays as it is.
+`npm run live:errors` shows the newest errors from the server and from people's browsers, with the time, page and user number, and never the values people typed. If the site does not start at all, look at the function logs in Vercel, or at `logs/errors.log` beside the server file on Windows hosting.
 
 ## Adding a simple list
 

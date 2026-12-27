@@ -15,7 +15,7 @@ export function describe(error: unknown): string {
 export function logError(where: string, error: unknown): void {
   const text = `${new Date().toISOString()} ${where}\n${describe(error)}\n\n`;
   console.error(text.trimEnd());
-  if (!config.production) return;
+  if (!config.production || config.vercel) return; // Vercel has no disk to keep
   try {
     fs.mkdirSync(config.logFolder, { recursive: true });
     if ((fs.statSync(file, { throwIfNoEntry: false })?.size ?? 0) > LIMIT) fs.renameSync(file, path.join(config.logFolder, 'errors.old.log'));

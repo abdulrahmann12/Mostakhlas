@@ -7,7 +7,8 @@ import { config } from './core/config.ts';
 import { db, sql } from './core/db.ts';
 import { notFound } from './core/errors.ts';
 import { actorOf, onError, parse, sameOrigin } from './core/http.ts';
-import { logError } from './core/log.ts';
+import { recordError } from './core/error-log.ts';
+import { HTTPS_ONLY, SECURITY_HEADERS } from './core/security-headers.ts';
 import { accountingRoutes } from './features/accounting/accounting.routes.ts';
 import { activityRoutes } from './features/activity/activity.routes.ts';
 import { alertsRoutes } from './features/alerts/alerts.routes.ts';
@@ -26,18 +27,14 @@ import { transactionsRoutes } from './features/transactions/transactions.routes.
 import { usersRoutes } from './features/users/users.routes.ts';
 import { workItemsRoutes } from './features/work-items/work-items.routes.ts';
 
-// The packaged site keeps the website beside the server file. scripts/release.mjs fills in the name.
+// The packaged site keeps the website beside the server file. The scripts folder fills in the name.
 const website = fileURLToPath(new URL(process.env.WEBSITE_FOLDER ?? '../../web/dist', import.meta.url));
 
 export const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', config.trustProxy);
 app.use((_req, res, next) => {
-  res.set({
-    'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
-    'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Robots-Tag': 'noindex',
-    ...(config.production && { 'Strict-Transport-Security': 'max-age=31536000' }),
-  });
+  res.set({ ...SECURITY_HEADERS, ...(config.production && HTTPS_ONLY) });
   next();
 });
 
@@ -62,9 +59,9 @@ api.use('/transactions', transactionsRoutes);
 api.use('/openings', openingsRoutes);
 api.use('/accounting', accountingRoutes);
 /** Errors that happened in the browser, so they are not lost when the person closes the page. */
-api.post('/browser-errors', (req, res) => {
+api.post('/browser-errors', async (req, res) => {
   const { message, stack, page } = parse(browserErrorSchema, req.body);
-  logError(`BROWSER ${page} user ${actorOf(req).id}`, Object.assign(new Error(message), { stack }));
+  await recordError(`BROWSER ${page} user ${actorOf(req).id}`, Object.assign(new Error(message), { stack }));
   res.status(204).end();
 });
 api.use(() => { throw notFound(); });

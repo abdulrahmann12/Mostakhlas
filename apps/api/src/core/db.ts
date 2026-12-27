@@ -5,7 +5,7 @@ import { config } from './config.ts';
 import { logError } from './log.ts';
 
 export { sql };
-export const pool = new pg.Pool({ max: 10, connectionTimeoutMillis: 10_000, ssl: config.databaseSsl });
+export const pool = new pg.Pool({ max: 10, connectionTimeoutMillis: 10_000, ssl: config.databaseSsl, ...(config.vercel && { idleTimeoutMillis: 5000 }) });
 pool.on('error', (error) => logError('Database connection lost', error));
 
 const root = drizzle(pool);

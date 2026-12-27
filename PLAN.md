@@ -13,7 +13,7 @@ Each one ends with something that runs, with tests against a real PostgreSQL.
 | 3 | **Projects** (built, on the local database) | Projects, contract types, BOQ versions, budgets, progress, contractor contracts and statements, project/client/contractor/supplier cards, alerts | The project card matches the journal, and engineers see only their projects, without profit |
 | 4 | **Reports centre** (built, on the local database) | Ready-made reports, report builder, saved, shared and recent reports, Excel and PDF | A user builds, saves and exports a report without help |
 | 5 | **Accounting close** (built, on the local database) | Revenue recognition, manual entries, period and year close, income statement, balance sheet, cash flow, VAT, trial balance | A quarter closes and nothing can be posted into it |
-| 6 | **Go live** (package ready, tables created on the real database; hosting and backups wait for the panel) | Real database, hosting, backups, error monitoring, removing the demo code | The system runs on the real database and a restore from backup has been tried |
+| 6 | **Go live** (package ready, ready for Vercel, tables created on the real database) | Real database, hosting, backups, error monitoring, removing the demo code | The system runs on the real database and a restore from backup has been tried |
 | 7 | **Old data** | Import of the 2026 Excel files with a review screen | Month-end balances match the old sheets |
 
 ## Modules and features
